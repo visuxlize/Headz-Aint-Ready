@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Headz Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Layout concept: a barbershop price board on the left that you work down, step by step,
+     and a paper booking slip on the right that fills in as you choose (the shop runs on paper tickets today).
+     Motion idea: a barber pole stripe is the shop's heartbeat. It runs across the top and fills the progress bar. */
+  :root {
+    --bg: #121110;
+    --surface: #1b1a18;
+    --surface-2: #262321;
+    --line: #38342f;
+    --fg: #f1ebe0;
+    --muted: #a8a195;
+    --accent: #d8402f;
+    --accent-hover: #ec5240;
+    --accent-fg: #ffffff;
+    --pole-a: #d8402f;
+    --pole-b: #f1ebe0;
+    --pole-c: #2f4f8f;
+    --glow: rgba(216, 64, 47, 0.14);
+    --paper: #efe8d8;
+    --paper-fg: #1c1916;
+    --paper-muted: #6f675b;
+    --paper-line: #c7bda6;
+    --shade: rgba(10, 9, 8, 0.82);
+    --focus: #f1ebe0;
+    --ok: #7cc47f;
+    --danger: #ff8a7a;
+    --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+    --font-body: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f3efe6;
+      --surface: #fbf8f1;
+      --surface-2: #ece6d8;
+      --line: #d6cdb9;
+      --fg: #1c1916;
+      --muted: #6a6256;
+      --accent: #b82f21;
+      --accent-hover: #9d2418;
+      --pole-a: #b82f21;
+      --pole-b: #fbf8f1;
+      --pole-c: #24407a;
+      --glow: rgba(184, 47, 33, 0.08);
+      --paper: #fffdf7;
+      --paper-fg: #1c1916;
+      --paper-muted: #6f675b;
+      --paper-line: #cfc5ae;
+      --shade: rgba(20, 17, 14, 0.78);
+      --focus: #1c1916;
+      --ok: #2f7a35;
+      --danger: #b3261e;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f3efe6;
+    --surface: #fbf8f1;
+    --surface-2: #ece6d8;
+    --line: #d6cdb9;
+    --fg: #1c1916;
+    --muted: #6a6256;
+    --accent: #b82f21;
+    --accent-hover: #9d2418;
+    --pole-a: #b82f21;
+    --pole-b: #fbf8f1;
+    --pole-c: #24407a;
+    --glow: rgba(184, 47, 33, 0.08);
+    --paper: #fffdf7;
+    --paper-fg: #1c1916;
+    --paper-muted: #6f675b;
+    --paper-line: #cfc5ae;
+    --shade: rgba(20, 17, 14, 0.78);
+    --focus: #1c1916;
+    --ok: #2f7a35;
+    --danger: #b3261e;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.45;
+    position: relative;
+    overflow-x: hidden;
+    padding-block: 0 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .glow {
+    position: absolute; inset: 0 0 auto 0; height: 640px; pointer-events: none;
+    background: radial-gradient(900px 420px at 82% -8%, var(--glow), transparent 70%);
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .wrap { max-width: 1060px; margin: 0 auto; position: relative; }
+
+  /* Barber pole bar */
+  @keyframes pole { to { background-position: 56px 0; } }
+  .pole {
+    height: 8px; margin-top: max(14px, env(safe-area-inset-top, 0px)); border-radius: 0 0 6px 6px;
+    background: repeating-linear-gradient(-45deg, var(--pole-a) 0 10px, var(--pole-b) 10px 20px, var(--pole-c) 20px 30px, var(--pole-b) 30px 40px);
+    background-size: 56px 56px;
+    animation: pole 2.2s linear infinite;
+  }
+
+  /* Header */
+  @keyframes wordIn { from { transform: translateY(110%); } to { transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 30px 22px; }
+  .brand { min-width: 0; }
+  .brand h1 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(38px, 8vw, 64px); line-height: 0.92; letter-spacing: 0.02em;
+    text-transform: uppercase; margin: 0;
+  }
+  .brand h1 .clip { display: inline-block; overflow: hidden; vertical-align: top; padding-right: 0.18em; }
+  .brand h1 .w { display: inline-block; animation: wordIn 0.7s var(--ease) both; }
+  .brand h1 .clip:nth-child(2) .w { animation-delay: 0.08s; color: var(--accent); }
+  .brand h1 .clip:nth-child(3) .w { animation-delay: 0.16s; }
+  .brand p { margin: 10px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; animation: fadeUp 0.7s 0.3s var(--ease) both; }
+  .demo {
+    font-family: var(--font-mono); font-size: 12px; border: 1px dashed var(--muted); color: var(--muted);
+    padding: 6px 10px; border-radius: 4px; max-width: 270px;
+  }
+
+  /* Stepper with striped progress */
+  .steps-wrap { position: relative; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
+  .steps { display: flex; list-style: none; margin: 0; padding: 0; }
+  .steps li { flex: 1; min-width: 0; transition: flex 0.4s var(--ease); }
+  .steps button {
+    width: 100%; background: none; border: 0; padding: 14px 4px 15px; text-align: left; color: var(--muted);
+    font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.25s;
+  }
+  .steps button .n { font-family: var(--font-mono); font-size: 12px; margin-right: 8px; font-weight: 500; transition: color 0.25s; }
+  .steps button[aria-current="step"] { color: var(--fg); }
+  .steps button.done { color: var(--fg); }
+  .steps button.done .n { color: var(--ok); }
+  .steps button:disabled { cursor: default; }
+  .steps button:not(:disabled):not([aria-current="step"]):hover { color: var(--accent); }
+  .bar { position: absolute; left: 0; bottom: -1px; height: 4px; width: 25%; transition: width 0.6s var(--ease); overflow: hidden; border-radius: 0 3px 3px 0; }
+  .bar i {
+    display: block; height: 100%;
+    background: repeating-linear-gradient(-45deg, var(--pole-a) 0 8px, var(--pole-b) 8px 16px, var(--pole-c) 16px 24px, var(--pole-b) 24px 32px);
+    background-size: 45px 45px; animation: pole 1.4s linear infinite;
+  }
+
+  /* Layout */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 44px; align-items: start; }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .steps button .label { display: none; }
+    .steps li.cur { flex: 2.4; }
+    .steps button[aria-current="step"] .label { display: inline; }
+  }
+
+  /* Step transitions */
+  @keyframes inFwd { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+  @keyframes inBack { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+  .panel.fwd .stage { animation: inFwd 0.5s var(--ease) both; }
+  .panel.back .stage { animation: inBack 0.5s var(--ease) both; }
+  .panel h2 {
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 5vw, 40px);
+    letter-spacing: 0.03em; text-transform: uppercase; margin: 0 0 4px; line-height: 1;
+  }
+  .panel .sub { color: var(--muted); margin: 6px 0 22px; }
+
+  /* Staggered entrance */
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
+  .rise { animation: rise 0.5s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+
+  /* Service price board */
+  .board { display: grid; gap: 10px; }
+  .item {
+    position: relative; overflow: hidden; width: 100%; text-align: left;
+    display: grid; grid-template-columns: minmax(0, auto) minmax(16px, 1fr) auto; gap: 2px 12px; align-items: baseline;
+    padding: 17px 20px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    transition: transform 0.25s var(--ease), border-color 0.2s, background 0.2s, box-shadow 0.25s;
+  }
+  .item::before {
+    content: ''; position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.45s var(--ease); opacity: 0.16;
+  }
+  .item:hover { transform: translateY(-2px); border-color: var(--muted); box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.7); }
+  .item:hover::before { transform: scaleX(0.04); }
+  .item:active { transform: scale(0.99); }
+  .item[aria-checked="true"] { border-color: var(--accent); }
+  .item[aria-checked="true"]::before { transform: scaleX(1); }
+  .item > * { position: relative; }
+  .item .name { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1.05; letter-spacing: 0.03em; text-transform: uppercase; }
+  .item .leader { border-bottom: 2px dotted var(--line); transform: translateY(-5px); }
+  .item .price { font-family: var(--font-mono); font-weight: 500; font-size: 22px; }
+  .item .meta { grid-column: 1 / -1; color: var(--muted); font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .pill { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; color: var(--fg); }
+
+  /* Barber photo cards */
+  .barbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .barbers { gap: 10px; } }
+  .card {
+    position: relative; overflow: hidden; padding: 0; text-align: left; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); aspect-ratio: 4 / 5; display: block; width: 100%;
+    transition: transform 0.3s var(--ease), border-color 0.2s, box-shadow 0.3s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.8); border-color: var(--muted); }
+  .card:active { transform: scale(0.985); }
+  .card .ph {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  }
+  .card .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.6s var(--ease); }
+  .card:hover .ph img { transform: scale(1.05); }
+  .card .ph .ini { font-family: var(--font-display); font-weight: 800; font-size: 64px; letter-spacing: 0.04em; color: var(--muted); opacity: 0.55; }
+  .card .ph.has-img .ini { display: none; }
+  .card .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 38px 12px 12px;
+    background: linear-gradient(to top, var(--shade), transparent); color: #f6f1e7;
+  }
+  .card .cap b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 25px; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; }
+  .card .cap span { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+  .card .tick {
+    position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); display: grid; place-items: center; transform: scale(0); transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .card .tick svg { width: 16px; height: 16px; }
+  .card[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .card[aria-checked="true"] .tick { transform: scale(1); }
+  .card.any {
+    grid-column: 1 / -1; aspect-ratio: auto; min-height: 84px; display: flex; align-items: center; gap: 18px; padding: 0 22px;
+    background: repeating-linear-gradient(-45deg, var(--surface-2) 0 14px, var(--surface) 14px 28px);
+  }
+  .card.any .star { font-size: 40px; color: var(--accent); line-height: 1; }
+  .card.any .cap { position: static; padding: 0; background: none; color: var(--fg); }
+  .card.any .cap b { font-size: 28px; }
+  .card.any .cap span { opacity: 0.75; }
+  .card.any .tick { top: 50%; margin-top: -15px; right: 18px; }
+  .card.any:hover { transform: translateY(-2px); }
+
+  /* Date strip */
+  .strip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .strip-head .month { font-family: var(--font-mono); font-size: 13px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .pager { display: flex; gap: 8px; }
+  .pager button { width: 42px; height: 42px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 20px; transition: transform 0.2s, border-color 0.2s; }
+  .pager button:not(:disabled):hover { border-color: var(--accent); transform: translateY(-1px); }
+  .pager button:disabled { opacity: 0.3; cursor: default; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
+  .day {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 11px 2px 9px; text-align: center; display: grid; gap: 2px;
+    transition: transform 0.25s var(--ease), background 0.2s, border-color 0.2s;
+  }
+  .day .dow { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .day .dom { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1; }
+  .day .tag { font-family: var(--font-mono); font-size: 10px; color: var(--muted); min-height: 14px; }
+  .day:not(:disabled):hover { transform: translateY(-3px); border-color: var(--muted); }
+  .day[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); transform: translateY(-3px); }
+  .day[aria-checked="true"] .dow, .day[aria-checked="true"] .tag { color: var(--accent-fg); }
+  .day:disabled { opacity: 0.38; cursor: default; }
+  @media (max-width: 520px) { .days { gap: 4px; } .day .dom { font-size: 22px; } .day .tag { font-size: 9px; } }
+
+  /* Time slots */
+  .group { margin-bottom: 22px; }
+  .group h3 { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .time {
+    padding: 12px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    font-family: var(--font-mono); font-size: 14px; text-align: center;
+    transition: transform 0.2s var(--ease), background 0.2s, border-color 0.2s;
+  }
+  .time:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .time[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); transform: translateY(-2px) scale(1.04); }
+  .empty { padding: 24px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+
+  /* Skeletons */
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .skel { border-radius: 8px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+  .skel.day-s { height: 82px; }
+  .skel.time-s { height: 44px; }
+
+  /* Form */
+  .form { display: grid; gap: 18px; }
+  .field label { display: block; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .field label i { font-style: normal; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+  .field input, .field textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 15px; font-size: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field textarea { min-height: 88px; resize: vertical; }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); outline: none; }
+  .field .err { color: var(--danger); font-size: 14px; margin: 6px 0 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .banner { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--danger); color: var(--danger); margin-bottom: 16px; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  .shake { animation: shake 0.4s; }
+
+  /* Buttons */
+  .actions { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .btn {
+    min-height: 50px; padding: 0 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+    font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: transform 0.2s var(--ease), background 0.2s, box-shadow 0.2s;
+  }
+  .btn:not(:disabled):hover { transform: translateY(-2px); }
+  .btn:not(:disabled):active { transform: scale(0.98); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn.primary:not(:disabled):hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 10px 22px -12px var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn.ghost { background: none; border-color: transparent; color: var(--muted); padding: 0 8px; }
+  .btn.ghost:hover { color: var(--fg); }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spinning 0.7s linear infinite; vertical-align: -3px; margin-right: 8px; }
+  @keyframes spinning { to { transform: rotate(360deg); } }
+
+  /* Booking slip */
+  @keyframes printIn { from { opacity: 0; transform: translateY(-26px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+  @keyframes bump { 0% { transform: translateY(8px); opacity: 0; background: rgba(216, 64, 47, 0.25); } 100% { transform: none; opacity: 1; background: transparent; } }
+  @keyframes slam { 0% { opacity: 0; transform: scale(2.6) rotate(-22deg); } 60% { opacity: 1; transform: scale(0.94) rotate(-9deg); } 100% { opacity: 1; transform: scale(1) rotate(-9deg); } }
+  .slip-col { position: sticky; top: 16px; }
+  @media (max-width: 880px) { .slip-col { position: static; } }
+  .slip {
+    background: var(--paper); color: var(--paper-fg); border-radius: 6px; font-family: var(--font-mono); font-size: 13px; position: relative;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 18px 34px -18px rgba(0, 0, 0, 0.7);
+    animation: printIn 0.8s 0.35s var(--ease) both;
+  }
+  .slip .head { padding: 17px 18px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .slip .head b { font-family: var(--font-display); font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .slip .head span { color: var(--paper-muted); font-size: 12px; white-space: nowrap; }
+  .slip .tear { height: 0; border-top: 2px dashed var(--paper-line); position: relative; margin: 0 14px; }
+  .slip .tear::before, .slip .tear::after { content: ''; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
+  .slip .tear::before { left: -22px; }
+  .slip .tear::after { right: -22px; }
+  .slip dl { margin: 0; padding: 16px 18px 6px; display: grid; gap: 12px; }
+  .slip .row { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+  .slip dt { color: var(--paper-muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .slip dd { margin: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .slip dd.blank { color: var(--paper-line); font-weight: 400; }
+  .slip dd.changed { animation: bump 0.55s var(--ease) both; }
+  .slip .total { margin: 10px 18px 0; padding: 12px 0 16px; border-top: 2px solid var(--paper-fg); display: flex; justify-content: space-between; align-items: baseline; }
+  .slip .total span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-muted); }
+  .slip .total b { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .slip .foot { padding: 0 18px 16px; color: var(--paper-muted); font-size: 11px; }
+  .slip .stamp {
+    display: none; position: absolute; left: 90px; bottom: 46px; border: 3px solid var(--accent); color: var(--accent);
+    font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: 0.12em; padding: 2px 10px; border-radius: 4px;
+    text-transform: uppercase; transform: rotate(-9deg);
+  }
+  .slip.confirmed .stamp { display: block; animation: slam 0.55s 0.25s cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+  .slip.cancelled dl, .slip.cancelled .total b { opacity: 0.45; text-decoration: line-through; }
+  .slip.cancelled .stamp { border-color: var(--muted); color: var(--muted); }
+  .shop-note { margin: 16px 2px 0; color: var(--muted); font-size: 13px; animation: fadeUp 0.7s 0.8s var(--ease) both; }
+
+  /* Confirmation / manage page */
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes ring { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  .done-badge { width: 72px; height: 72px; margin-bottom: 18px; animation: ring 0.5s var(--ease) both; }
+  .done-badge circle { fill: var(--accent); }
+  .done-badge path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw 0.5s 0.35s ease-out forwards; }
+  .done-badge.cancelled circle { fill: var(--muted); }
+  .done h2 { font-size: clamp(40px, 7vw, 52px); }
+  .done .lead { font-size: 18px; margin: 8px 0 0; color: var(--muted); }
+  .done .small { color: var(--muted); margin: 14px 0 0; font-size: 15px; }
+  .facts { margin: 24px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+  .fact { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border-top: 1px solid var(--line); align-items: start; }
+  .fact:first-child { border-top: 0; }
+  .fact dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .fact dd { margin: 0; display: grid; gap: 2px; min-width: 0; }
+  .fact dd b { font-weight: 600; font-size: 18px; overflow-wrap: anywhere; }
+  .fact dd > span { color: var(--muted); font-size: 15px; }
+  .fact .mono { font-family: var(--font-mono); letter-spacing: 0.06em; }
+  .link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: fit-content; margin-top: 4px; }
+  .link:hover { color: var(--accent-hover); }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .who > span:last-child { display: grid; gap: 2px; min-width: 0; }
+  .who > span:last-child > span { color: var(--muted); font-size: 15px; }
+  .mini-av { position: relative; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; flex: none; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; }
+  .mini-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .mini-av .ini { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--muted); }
+  .mini-av.has-img .ini { display: none; }
+  .actions.manage { justify-content: flex-start; flex-wrap: wrap; border-top: 0; padding-top: 0; margin-top: 24px; }
+  @media (max-width: 560px) {
+    .fact { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .actions.manage .btn { flex: 1 1 100%; }
+    .actions.manage .btn.primary { order: -1; margin-left: 0; }
+  }
+  .still .rise, .still .done-badge, .still .ask { animation: none; }
+  .still .done-badge path { animation: none; stroke-dashoffset: 0; }
+  .btn.danger { background: none; border-color: var(--danger); color: var(--danger); }
+  .btn.danger:not(:disabled):hover { background: var(--danger); color: var(--bg); }
+  .lock { margin: 20px 0 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 15px; }
+  .ask { margin-top: 24px; padding: 18px 18px 20px; border: 1px solid var(--danger); border-radius: 10px; background: var(--surface); animation: fadeUp 0.35s var(--ease) both; }
+  .ask p { margin: 0; font-size: 17px; }
+  .ask .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .toast { font-size: 14px; color: var(--ok); min-height: 20px; margin-top: 10px; }
+
+  .loading-line { color: var(--muted); font-family: var(--font-mono); font-size: 13px; padding: 4px 0 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .slip, .rise, .stage, .shop-note, .brand p, .brand h1 .w { opacity: 1 !important; transform: none !important; }
+  }
+  /* Embedded inside the website: the site header and footer already show the brand. */
+  .embed, .embed body { background: transparent; }
+  .embed .glow, .embed .pole, .embed header.top .brand { display: none; }
+  .embed header.top { min-height: 0; padding: 0; }
+  .embed .wrap { padding-top: 16px; }
+</style>
+<style>html,body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="pole" aria-hidden="true"></div>
+  <header class="top">
+    <div class="brand">
+      <h1 id="shopName"><span class="clip"><span class="w">Headz</span></span> <span class="clip"><span class="w">Ain't</span></span> <span class="clip"><span class="w">Ready</span></span></h1>
+      <p>Masters of all cutz &middot; Est. 1995 &middot; Jackson Heights, Queens</p>
+    </div>
+    <div class="demo" id="demoBadge" hidden>Demo mode: sample bookings, nothing is saved.</div>
+  </header>
+
+  <div class="steps-wrap" id="stepsWrap">
+    <ol class="steps" id="steps" aria-label="Booking steps"></ol>
+    <div class="bar" id="bar" aria-hidden="true"><i></i></div>
+  </div>
+
+  <div class="grid">
+    <main class="panel" id="panel" aria-live="polite"></main>
+    <aside class="slip-col" aria-label="Your booking slip">
+      <div class="slip" id="slip"></div>
+      <p class="shop-note" id="shopNote"></p>
+    </aside>
+  </div>
+</div>
+
+<script>
+  /* ------------------------------------------------------------------
+   * CONFIG: paste your Apps Script Web app URL between the quotes.
+   * Leave it empty to run in demo mode with sample data.
+   * ---------------------------------------------------------------- */
+  // Live address comes from the website as ?api=... and must be a Google Apps Script web app.
+  const params = new URLSearchParams(location.search)
+  const EMBED = params.get('embed') === '1'
+  const apiParam = params.get('api') || ''
+  const API_URL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(apiParam) ? apiParam : ''
+  const toTop = () => {
+    if (EMBED && window.parent !== window) window.parent.postMessage({ headz: 'top' }, location.origin)
+    else window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  if (EMBED) {
+    document.documentElement.classList.add('embed')
+    document.documentElement.setAttribute('data-theme', 'light')
+    const tell = () => window.parent.postMessage({ headz: 'height', value: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin)
+    new ResizeObserver(tell).observe(document.documentElement)
+    window.addEventListener('load', tell)
+  }
+  const DEMO = !API_URL
+  const ADVANCE_MS = 480 // pause after a pick so the selected state is seen, then the next step slides in
+
+  /* ------------------------------------------------------------------
+   * Tiny helpers
+   * ---------------------------------------------------------------- */
+  const $ = (sel) => document.querySelector(sel)
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const pad = (n) => (n < 10 ? '0' : '') + n
+  const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+  const parseYmd = (s) => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12) }
+  const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d) }
+  const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2))
+  const toMin = (t) => { const p = t.split(':').map(Number); return p[0] * 60 + p[1] }
+  const fromMin = (m) => pad(Math.floor(m / 60)) + ':' + pad(m % 60)
+  const time12 = (t) => {
+    const p = t.split(':').map(Number)
+    const h = p[0] % 12 === 0 ? 12 : p[0] % 12
+    return h + ':' + pad(p[1]) + (p[0] < 12 ? ' AM' : ' PM')
+  }
+  const longDate = (s) => parseYmd(s).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+  const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+  /* If a barber photo fails to load, drop the <img> and the initials show instead. */
+  document.addEventListener('error', (e) => {
+    const t = e.target
+    const host = t && t.tagName === 'IMG' && t.closest('.has-img')
+    if (host) { host.classList.remove('has-img'); t.remove() }
+  }, true)
+
+  /* ------------------------------------------------------------------
+   * API layer. The rest of the page only calls these five functions,
+   * so switching from demo to live changes nothing else.
+   * ---------------------------------------------------------------- */
+  async function live (action, params) {
+    const clean = { action: action }
+    Object.keys(params || {}).forEach((k) => { if (params[k] !== undefined && params[k] !== null) clean[k] = params[k] })
+    const qs = new URLSearchParams(clean).toString()
+    const res = await fetch(API_URL + '?' + qs)
+    const body = await res.json()
+    if (!body.ok) throw new Error(body.error || 'Request failed')
+    return body.data
+  }
+
+  async function livePost (payload) {
+    // text/plain keeps this a "simple" request, so the browser skips the CORS preflight.
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    return res.json()
+  }
+
+  /* Demo backend: same shapes as Code.gs, with made-up bookings. */
+  const mock = (function () {
+    const photo = (f) => 'https://headzaintready.com/_next/image?url=%2Fmarketing-team%2F' + f + '.png&w=640&q=75'
+    const barbers = [
+      { name: 'Louie Live', photo: photo('Luis'), off: [], sun: [600, 1080] },
+      { name: 'King Rome', photo: photo('Rome'), off: [0], sun: null },
+      { name: 'Jesus', photo: photo('Jesus'), off: [1], sun: [600, 1080] },
+      { name: 'Liseth', photo: photo('Liseth'), off: [], sun: [600, 1080] },
+      { name: 'Carlos', photo: photo('Carlos-2026'), off: [3], sun: [600, 1080] },
+      { name: 'Angel', photo: photo('Angel'), off: [], sun: [600, 1080] },
+      { name: 'Victor', photo: photo('Victor'), off: [2], sun: [600, 1080] }
+    ]
+    const services = [
+      { id: 's1', name: 'Adult Cut', minutes: 30, price: 40, description: 'Classic cut, finished clean' },
+      { id: 's2', name: 'Kids Haircut', minutes: 30, price: 30, description: 'Under 12' },
+      { id: 's3', name: 'Senior Cut', minutes: 30, price: 25, description: '60 and over' },
+      { id: 's4', name: 'Shape Up', minutes: 30, price: 20, description: 'Lineup and edge only' },
+      { id: 's5', name: 'Shape Up & Beard', minutes: 30, price: 30, description: 'Lineup plus beard trim' },
+      { id: 's6', name: 'Haircut & Beard', minutes: 45, price: 50, description: 'Full cut and beard' },
+      { id: 's7', name: 'Haircut / Beard / Hot Towel', minutes: 60, price: 55, description: 'The full treatment' },
+      { id: 's8', name: 'Braids', minutes: 60, price: 50, description: 'Ask your barber about styles' }
+    ]
+    const session = []
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+    function rng (seed) {
+      let h = 2166136261
+      for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) }
+      return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000 }
+    }
+
+    function busyFor (b, date, exclude) {
+      const r = rng(b.name + date)
+      const blocks = []
+      if (r() < 0.07) return [[0, 1440]]
+      const n = 2 + Math.floor(r() * 5)
+      for (let i = 0; i < n; i++) {
+        const start = 570 + Math.floor(r() * 16) * 30
+        blocks.push([start, start + (r() < 0.4 ? 60 : 30)])
+      }
+      session.forEach((s) => {
+        if (s.status !== 'Cancelled' && s.barber === b.name && s.date === date && s.id !== exclude) blocks.push([toMin(s.start), toMin(s.end)])
+      })
+      return blocks
+    }
+
+    function slotsFor (b, date, duration, exclude) {
+      const today = new Date()
+      const todayStr = ymd(today)
+      if (date < todayStr || date.slice(5) === '12-25') return []
+      const dow = parseYmd(date).getDay()
+      if (b.off.indexOf(dow) !== -1) return []
+      const range = dow === 0 ? b.sun : [570, 1140]
+      if (!range) return []
+      const minStart = date === todayStr ? today.getHours() * 60 + today.getMinutes() + 60 : 0
+      const busy = busyFor(b, date, exclude)
+      const out = []
+      for (let t = range[0]; t + duration <= range[1]; t += 30) {
+        if (t < minStart) continue
+        if (!busy.some((x) => t < x[1] && x[0] < t + duration)) out.push(t)
+      }
+      return out
+    }
+
+    const pick = (barber) => barbers.filter((b) => barber === 'any' || b.name === barber)
+    const svc = (id) => services.filter((s) => s.id === id)[0]
+    const byToken = (t) => session.filter((x) => x.token === t)[0]
+    // A booking can be changed online until 3 hours before it starts.
+    const canChange = (b) => b.status === 'Confirmed' && (new Date(b.date + 'T' + b.start + ':00').getTime() - Date.now()) / 60000 >= 180
+    const view = (b) => Object.assign({}, b, { canChange: canChange(b) })
+    const LOCKED = 'Changes close 3 hours before the appointment. Please call the shop.'
+
+    return {
+      async config () {
+        await sleep(300)
+        return {
+          shop: { name: "Headz Ain't Ready", address: '81-13 37th Ave, Jackson Heights, NY 11372', phone: '', maxDaysAhead: 30, cancelHours: 3 },
+          services: services,
+          barbers: barbers.map((b) => ({ name: b.name, title: 'Barber', photo: b.photo }))
+        }
+      },
+      async days (p) {
+        await sleep(350)
+        const s = svc(p.service)
+        const out = []
+        for (let i = 0; i < Number(p.count); i++) {
+          const d = addDays(p.from, i)
+          let open = 0
+          if (d <= addDays(ymd(new Date()), 30)) pick(p.barber).forEach((b) => { open += slotsFor(b, d, s.minutes, p.exclude).length })
+          out.push({ date: d, open: open })
+        }
+        return out
+      },
+      async slots (p) {
+        await sleep(300)
+        const s = svc(p.service)
+        const by = {}
+        pick(p.barber).forEach((b) => slotsFor(b, p.date, s.minutes, p.exclude).forEach((t) => {
+          const k = fromMin(t)
+          if (!by[k]) by[k] = []
+          by[k].push(b.name)
+        }))
+        return { date: p.date, slots: Object.keys(by).sort().map((t) => ({ time: t, barbers: by[t] })) }
+      },
+      async book (req) {
+        await sleep(900)
+        const s = svc(req.service)
+        const start = toMin(req.time)
+        const free = pick(req.barber).filter((b) => slotsFor(b, req.date, s.minutes).indexOf(start) !== -1)
+        if (!free.length) return { ok: false, error: 'Sorry, that time was just taken. Please pick another.', code: 'TAKEN' }
+        const load = (b) => session.filter((x) => x.barber === b.name && x.date === req.date && x.status !== 'Cancelled').length
+        free.sort((a, b) => load(a) - load(b))
+        const bk = {
+          id: 'HZ-' + Math.random().toString(36).slice(2, 7).toUpperCase(), token: 'demo' + Math.random().toString(36).slice(2) + Date.now(),
+          date: req.date, start: req.time, end: fromMin(start + s.minutes), barber: free[0].name,
+          service: s.name, price: s.price, minutes: s.minutes, name: req.name, status: 'Confirmed'
+        }
+        session.push(bk)
+        return { ok: true, booking: view(bk) }
+      },
+      async booking (p) {
+        await sleep(350)
+        const b = byToken(p.token)
+        if (!b) throw new Error('We could not find that booking.')
+        return { booking: view(b) }
+      },
+      async reschedule (req) {
+        await sleep(800)
+        const b = byToken(req.token)
+        if (!b) return { ok: false, error: 'We could not find that booking.' }
+        if (!canChange(b)) return { ok: false, error: LOCKED }
+        const start = toMin(req.time)
+        const free = pick(req.barber).filter((x) => slotsFor(x, req.date, b.minutes, b.id).indexOf(start) !== -1)
+        if (!free.length) return { ok: false, error: 'Sorry, that time was just taken. Please pick another.', code: 'TAKEN' }
+        const chosen = free.filter((x) => x.name === b.barber)[0] || free[0]
+        b.barber = chosen.name; b.date = req.date; b.start = req.time; b.end = fromMin(start + b.minutes)
+        return { ok: true, booking: view(b) }
+      },
+      async cancel (req) {
+        await sleep(700)
+        const b = byToken(req.token)
+        if (!b) return { ok: false, error: 'We could not find that booking.' }
+        if (b.status === 'Cancelled') return { ok: true, message: 'This booking was already cancelled.', booking: view(b) }
+        if (!canChange(b)) return { ok: false, error: LOCKED }
+        b.status = 'Cancelled'
+        return { ok: true, message: 'Your appointment is cancelled.', booking: view(b) }
+      }
+    }
+  })()
+
+  const siteUrl = () => location.origin + location.pathname
+  const api = DEMO ? {
+    config: () => mock.config(),
+    days: (p) => mock.days(p),
+    slots: (p) => mock.slots(p),
+    book: (p) => mock.book(p),
+    booking: (p) => mock.booking(p),
+    reschedule: (p) => mock.reschedule(p),
+    cancel: (p) => mock.cancel(p)
+  } : {
+    config: () => live('config'),
+    days: (p) => live('days', p),
+    slots: (p) => live('slots', p),
+    booking: (p) => live('booking', p),
+    book: (p) => livePost(Object.assign({ action: 'book', siteUrl: siteUrl() }, p)),
+    reschedule: (p) => livePost(Object.assign({ action: 'reschedule', siteUrl: siteUrl() }, p)),
+    cancel: (p) => livePost(Object.assign({ action: 'cancel', siteUrl: siteUrl() }, p))
+  }
+
+  /* ------------------------------------------------------------------
+   * State
+   * ---------------------------------------------------------------- */
+  const STEPS = ['Service', 'Barber', 'Time', 'You']
+  const state = {
+    step: 0, dir: 1, cfg: null, service: null, barber: null, date: null, time: null,
+    weekFrom: null, days: [], slots: null, loading: false,
+    form: { name: '', phone: '', email: '', notes: '' }, errors: {}, banner: '', saving: false,
+    booking: null, editing: null, doneKey: '', doneKind: 'new', cancelAsk: false, cancelBusy: false, doneError: '', advancing: false
+  }
+
+  const service = () => state.cfg && state.cfg.services.filter((s) => s.id === state.service)[0]
+  const barberLabel = () => state.barber === 'any' ? 'First available' : state.barber
+
+  function canGo (i) {
+    if (state.booking) return false
+    if (state.editing) return (i === 1 && !!state.service) || (i === 2 && !!state.barber)
+    if (i === 0) return true
+    if (i === 1) return !!state.service
+    if (i === 2) return !!state.service && !!state.barber
+    if (i === 3) return !!state.service && !!state.barber && !!state.time
+    return false
+  }
+
+  /* ------------------------------------------------------------------
+   * Stepper and slip
+   * ---------------------------------------------------------------- */
+  function renderSteps () {
+    $('#steps').innerHTML = STEPS.map((label, i) => {
+      const cls = i < state.step || state.booking ? 'done' : ''
+      return '<li class="' + (i === state.step && !state.booking ? 'cur' : '') + '"><button type="button" class="' + cls + '" data-step="' + i + '"' +
+        (i === state.step && !state.booking ? ' aria-current="step"' : '') +
+        (canGo(i) ? '' : ' disabled') + '><span class="n">' + pad(i + 1) + '</span><span class="label">' + label + '</span></button></li>'
+    }).join('')
+    document.querySelectorAll('#steps button').forEach((b) => {
+      b.addEventListener('click', () => go(Number(b.dataset.step)))
+    })
+    $('#bar').style.width = (state.booking ? 100 : (state.step + 1) * 25) + '%'
+    const b = state.booking
+    $('#stepsWrap').hidden = !!b
+  }
+
+  const slipPrev = {}
+  let priceShown = 0
+  let priceFrame = 0
+
+  function tweenPrice (target) {
+    cancelAnimationFrame(priceFrame)
+    const el = $('#slipPrice')
+    if (!el) return
+    const from = priceShown
+    const t0 = performance.now()
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const step = (now) => {
+      const k = reduce ? 1 : Math.min(1, (now - t0) / 380)
+      const v = from + (target - from) * (1 - Math.pow(1 - k, 3))
+      el.textContent = '$' + (Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v) : v.toFixed(2))
+      if (k < 1) priceFrame = requestAnimationFrame(step)
+      else priceShown = target
+    }
+    priceFrame = requestAnimationFrame(step)
+  }
+
+  function renderSlip () {
+    const s = service()
+    const b = state.booking
+    const cancelled = !!b && b.status === 'Cancelled'
+    const vals = b
+      ? { Service: b.service, Barber: b.barber, Date: longDate(b.date), Time: time12(b.start), Length: b.minutes + ' min' }
+      : {
+          Service: s ? s.name : '',
+          Barber: state.barber ? barberLabel() : '',
+          Date: state.date ? longDate(state.date) : '',
+          Time: state.time ? time12(state.time) : '',
+          Length: s ? s.minutes + ' min' : ''
+        }
+    const price = b ? b.price : (s ? s.price : 0)
+    const row = (k) => {
+      const v = vals[k]
+      const changed = v && slipPrev[k] !== v
+      slipPrev[k] = v
+      return '<div class="row"><dt>' + k + '</dt><dd class="' + (v ? (changed ? 'changed' : '') : 'blank') + '">' + (v ? esc(v) : '- - - - -') + '</dd></div>'
+    }
+    const slip = $('#slip')
+    slip.classList.toggle('confirmed', !!b)
+    slip.classList.toggle('cancelled', cancelled)
+    const stampKey = b ? b.id + b.status : ''
+    const sameStamp = slip.dataset.stamp === stampKey
+    slip.dataset.stamp = stampKey
+    const tag = b ? esc(b.id) : (state.editing ? 'Editing ' + esc(state.editing.id) : 'No. pending')
+    slip.innerHTML =
+      '<div class="head"><b>Booking slip</b><span>' + tag + '</span></div>' +
+      '<div class="tear"></div><div class="stamp">' + (cancelled ? 'Cancelled' : 'Booked') + '</div>' +
+      '<dl>' + ['Service', 'Barber', 'Date', 'Time', 'Length'].map(row).join('') + '</dl>' +
+      '<div class="total"><span>Total</span><b id="slipPrice">' + money(priceShown) + '</b></div>' +
+      '<div class="foot">Pay at the shop. Cash or card.</div>'
+    if (b && sameStamp) $('.stamp').style.animation = 'none'
+    tweenPrice(price)
+  }
+
+  /* ------------------------------------------------------------------
+   * Navigation
+   * ---------------------------------------------------------------- */
+  function playStage () {
+    const p = $('#panel')
+    p.classList.remove('fwd', 'back')
+    void p.offsetWidth // restart the CSS animation
+    p.classList.add(state.dir > 0 ? 'fwd' : 'back')
+  }
+
+  function render () {
+    renderSteps()
+    renderSlip()
+    const p = $('#panel')
+    if (state.booking) renderDone(p)
+    else if (state.step === 0) renderService(p)
+    else if (state.step === 1) renderBarber(p)
+    else if (state.step === 2) renderTime(p)
+    else renderDetails(p)
+  }
+
+  function go (i) {
+    if (!canGo(i)) return
+    state.dir = i >= state.step ? 1 : -1
+    state.step = i
+    state.advancing = false
+    if (i === 2) { state.weekFrom = state.weekFrom || ymd(new Date()); state.loading = true }
+    render()
+    playStage()
+    if (i === 2) loadDays()
+    const top = $('.steps-wrap').getBoundingClientRect().top + window.scrollY - 12
+    window.scrollTo({ top: Math.max(0, Math.min(top, 120)), behavior: 'smooth' })
+  }
+
+  /* Pick one option in a radio group, then slide to the next step. */
+  function pickAndAdvance (group, btn, apply, nextStep) {
+    if (state.advancing) return
+    state.advancing = true
+    group.querySelectorAll('[role="radio"]').forEach((b) => b.setAttribute('aria-checked', String(b === btn)))
+    apply()
+    renderSlip()
+    renderSteps()
+    setTimeout(() => { if (state.advancing) go(nextStep) }, ADVANCE_MS)
+  }
+
+  /* Step 1: service */
+  function renderService (p) {
+    p.innerHTML = '<div class="stage"><h2>Pick your service</h2><p class="sub">Tap one and we move on. You pay at the shop.</p>' +
+      '<div class="board" role="radiogroup" aria-label="Service">' +
+      state.cfg.services.map((s, i) =>
+        '<button type="button" role="radio" class="item rise" style="--i:' + i + '" aria-checked="' + (state.service === s.id) + '" data-id="' + s.id + '">' +
+        '<span class="name">' + esc(s.name) + '</span><span class="leader"></span><span class="price">' + money(s.price) + '</span>' +
+        '<span class="meta"><span class="pill">' + s.minutes + ' MIN</span>' + (s.description ? esc(s.description) : '') + '</span></button>'
+      ).join('') + '</div></div>'
+    const group = p.querySelector('.board')
+    p.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => {
+      pickAndAdvance(group, b, () => {
+        if (state.service !== b.dataset.id) { state.service = b.dataset.id; state.time = null; state.date = null; state.days = [] }
+      }, 1)
+    }))
+  }
+
+  /* Step 2: barber */
+  function renderBarber (p) {
+    const ed = state.editing
+    p.innerHTML = '<div class="stage"><h2>' + (ed ? 'Change your barber' : 'Choose your barber') + '</h2><p class="sub">' +
+      (ed ? 'Editing booking ' + esc(ed.id) + '. Tap a chair to keep going, then pick a new time.' : 'Tap a chair. Not picky? Take the first one that opens up.') + '</p>' +
+      '<div class="barbers" role="radiogroup" aria-label="Barber">' +
+      '<button type="button" role="radio" class="card any rise" style="--i:0" aria-checked="' + (state.barber === 'any') + '" data-b="any">' +
+      '<span class="star">&#9733;</span>' +
+      '<span class="cap"><b>First available</b><span>Most open times. We assign whoever is free.</span></span><span class="tick">' + CHECK + '</span></button>' +
+      state.cfg.barbers.map((b, i) =>
+        '<button type="button" role="radio" class="card rise" style="--i:' + (i + 1) + '" aria-checked="' + (state.barber === b.name) + '" data-b="' + esc(b.name) + '">' +
+        '<span class="ph' + (b.photo ? ' has-img' : '') + '"><span class="ini">' + initials(b.name) + '</span>' +
+        (b.photo ? '<img src="' + esc(b.photo) + '" alt="' + esc(b.name) + '" loading="lazy" decoding="async">' : '') + '</span>' +
+        '<span class="cap"><b>' + esc(b.name) + '</b><span>' + esc(b.title || 'Barber') + '</span></span><span class="tick">' + CHECK + '</span></button>'
+      ).join('') + '</div>' +
+      '<div class="actions"><button type="button" class="btn ghost" id="back">' + (ed ? 'Keep original' : 'Back') + '</button><span></span></div></div>'
+    const group = p.querySelector('.barbers')
+    p.querySelectorAll('.card').forEach((b) => b.addEventListener('click', () => {
+      pickAndAdvance(group, b, () => {
+        if (state.barber !== b.dataset.b) { state.barber = b.dataset.b; state.time = null; state.date = null; state.days = [] }
+      }, 2)
+    }))
+    $('#back').addEventListener('click', () => (ed ? leaveEdit() : go(0)))
+  }
+
+  /* Step 3: date and time */
+  /* While editing, the booking's own slot must count as free. */
+  const excl = () => (state.editing ? { exclude: state.editing.id } : {})
+
+  async function loadDays () {
+    state.loading = true
+    state.banner = ''
+    renderTimeBody(true)
+    try {
+      state.days = await api.days(Object.assign({ service: state.service, barber: state.barber, from: state.weekFrom, count: 7 }, excl()))
+      if (!state.date) {
+        const first = state.days.filter((d) => d.open > 0)[0]
+        if (first && state.weekFrom === ymd(new Date())) state.date = first.date
+      }
+      state.slots = null
+      renderTimeBody(true) // days rise in once, slots show a skeleton
+      if (state.date && state.step === 2) {
+        await loadSlots()
+        const area = $('#slotArea')
+        if (area && state.step === 2) { area.innerHTML = slotHtml(true); bindTimes() }
+      }
+    } catch (e) {
+      state.banner = 'Could not load openings. Check your connection and try again.'
+      renderTimeBody(false)
+    }
+    state.loading = false
+    renderSlip()
+  }
+
+  async function loadSlots () {
+    const r = await api.slots(Object.assign({ service: state.service, barber: state.barber, date: state.date }, excl()))
+    state.slots = r.slots
+  }
+
+  function renderTime (p) {
+    p.innerHTML = '<div class="stage"><h2>Pick a day and time</h2><p class="sub">' + esc(service().name) + ' with ' + esc(barberLabel()) + '.' + (state.editing ? ' Editing ' + esc(state.editing.id) + '.' : '') + '</p>' +
+      '<div id="timeBody"></div><div id="timeActions"></div></div>'
+    renderTimeBody(true)
+  }
+
+  function renderTimeBody (animate) {
+    const body = $('#timeBody')
+    if (!body || state.step !== 2) return
+    const today = ymd(new Date())
+    const maxDate = addDays(today, state.cfg.shop.maxDaysAhead)
+    const monthLabel = state.weekFrom ? parseYmd(state.weekFrom).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : ''
+    const rise = (i) => animate ? ' rise" style="--i:' + i + '"' : '"'
+    let html = '<div class="strip-head"><span class="month">' + monthLabel + '</span><div class="pager">' +
+      '<button type="button" id="prevWk" aria-label="Previous week"' + (state.weekFrom <= today ? ' disabled' : '') + '>&#8249;</button>' +
+      '<button type="button" id="nextWk" aria-label="Next week"' + (addDays(state.weekFrom, 7) > maxDate ? ' disabled' : '') + '>&#8250;</button></div></div>'
+    const waitingDays = !state.days.length
+    html += '<div class="days" id="days" role="radiogroup" aria-label="Date">'
+    if (waitingDays) html += Array.from({ length: 7 }, () => '<div class="skel day-s"></div>').join('')
+    else {
+      state.days.forEach((d, i) => {
+        const dt = parseYmd(d.date)
+        const closed = d.open === 0
+        const tag = closed ? 'full' : (d.open <= 3 ? d.open + ' left' : '')
+        html += '<button type="button" role="radio" class="day' + rise(i) + ' data-d="' + d.date + '" aria-checked="' + (state.date === d.date) + '"' +
+          (closed ? ' disabled' : '') + ' aria-label="' + longDate(d.date) + (closed ? ', no openings' : '') + '">' +
+          '<span class="dow">' + dt.toLocaleDateString('en-US', { weekday: 'short' }) + '</span>' +
+          '<span class="dom">' + dt.getDate() + '</span><span class="tag">' + tag + '</span></button>'
+      })
+    }
+    html += '</div>'
+    if (state.banner) html += '<div class="banner" role="alert">' + esc(state.banner) + '</div>'
+    html += '<div id="slotArea">' + slotHtml(animate) + '</div>'
+    body.innerHTML = html
+
+    const ed = state.editing
+    $('#timeActions').innerHTML = '<div class="actions"><button type="button" class="btn ghost" id="back">Back</button>' +
+      '<button type="button" class="btn primary" id="next"' + (state.time && !state.saving ? '' : ' disabled') + '>' +
+      (ed ? (state.saving ? '<span class="spin"></span>Saving' : 'Save changes') : 'Continue') + '</button></div>'
+    $('#back').addEventListener('click', () => go(1))
+    $('#next').addEventListener('click', () => (ed ? saveEdit() : go(3)))
+    $('#prevWk').addEventListener('click', () => shiftWeek(-7))
+    $('#nextWk').addEventListener('click', () => shiftWeek(7))
+    body.querySelectorAll('.day').forEach((b) => b.addEventListener('click', () => chooseDay(b)))
+    bindTimes()
+  }
+
+  function slotHtml (animate) {
+    if (!state.date) return state.days.length ? '<div class="empty">Pick a day to see open times.</div>' : ''
+    if (state.slots === null) return '<div class="times">' + Array.from({ length: 8 }, () => '<div class="skel time-s"></div>').join('') + '</div>'
+    if (!state.slots.length) return '<div class="empty">No openings on this day. Try another date or a different barber.</div>'
+    const groups = [['Morning', 0, 720], ['Afternoon', 720, 1020], ['Evening', 1020, 1440]]
+    let n = 0
+    return groups.map((g) => {
+      const items = state.slots.filter((s) => toMin(s.time) >= g[1] && toMin(s.time) < g[2])
+      if (!items.length) return ''
+      return '<div class="group"><h3>' + g[0] + '</h3><div class="times" role="radiogroup" aria-label="' + g[0] + ' times">' +
+        items.map((s) => '<button type="button" role="radio" class="time' + (animate ? ' rise" style="--i:' + (n++) + '"' : '"') +
+          ' data-t="' + s.time + '" aria-checked="' + (state.time === s.time) + '">' + time12(s.time) + '</button>').join('') +
+        '</div></div>'
+    }).join('')
+  }
+
+  function bindTimes () {
+    document.querySelectorAll('.time').forEach((b) => b.addEventListener('click', () => {
+      state.time = b.dataset.t
+      document.querySelectorAll('.time').forEach((x) => x.setAttribute('aria-checked', String(x === b)))
+      const next = $('#next')
+      if (next) next.disabled = false
+      renderSlip()
+      renderSteps()
+    }))
+  }
+
+  async function chooseDay (b) {
+    state.date = b.dataset.d
+    state.time = null
+    state.slots = null
+    document.querySelectorAll('.day').forEach((x) => x.setAttribute('aria-checked', String(x === b)))
+    $('#slotArea').innerHTML = slotHtml(false)
+    const next = $('#next')
+    if (next) next.disabled = true
+    renderSlip()
+    try { await loadSlots() } catch (e) { state.banner = 'Could not load times. Please try again.'; state.slots = [] }
+    if (state.step !== 2) return
+    const area = $('#slotArea')
+    if (area) { area.innerHTML = slotHtml(true); bindTimes() }
+  }
+
+  function shiftWeek (n) {
+    const today = ymd(new Date())
+    state.weekFrom = addDays(state.weekFrom, n)
+    if (state.weekFrom < today) state.weekFrom = today
+    state.date = null; state.time = null; state.slots = null; state.days = []
+    renderSlip()
+    loadDays()
+  }
+
+  /* Step 4: details */
+  function renderDetails (p) {
+    const f = state.form
+    const e = state.errors
+    const field = (id, label, type, extra, hint) =>
+      '<div class="field rise" style="--i:' + (field.n++) + '"><label for="' + id + '">' + label + (hint ? ' <i>' + hint + '</i>' : '') + '</label>' +
+      (type === 'textarea'
+        ? '<textarea id="' + id + '" maxlength="300" ' + extra + '>' + esc(f[id]) + '</textarea>'
+        : '<input id="' + id + '" type="' + type + '" value="' + esc(f[id]) + '" ' + extra + '>') +
+      '<p class="err" id="' + id + 'Err">' + esc(e[id] || '') + '</p></div>'
+    field.n = 0
+    p.innerHTML = '<div class="stage"><h2>Last step</h2><p class="sub">We call or text only if something changes.</p>' +
+      (state.banner ? '<div class="banner" role="alert">' + esc(state.banner) + '</div>' : '') +
+      '<form class="form" id="form" novalidate>' +
+      field('name', 'Name', 'text', 'autocomplete="name" maxlength="80"') +
+      field('phone', 'Phone', 'tel', 'autocomplete="tel" inputmode="tel" placeholder="(718) 555-0100"') +
+      field('email', 'Email', 'email', 'autocomplete="email" maxlength="120"', '(optional, for your confirmation)') +
+      field('notes', 'Notes', 'textarea', 'placeholder="Anything your barber should know"', '(optional)') +
+      '<div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="actions"><button type="button" class="btn ghost" id="back">Back</button>' +
+      '<button type="submit" class="btn primary" id="submit"' + (state.saving ? ' disabled' : '') + '>' +
+      (state.saving ? '<span class="spin"></span>Booking' : 'Confirm booking') + '</button></div></form></div>'
+    ;['name', 'phone', 'email', 'notes'].forEach((id) => {
+      $('#' + id).addEventListener('input', (ev) => {
+        let v = ev.target.value
+        if (id === 'phone') { v = fmtPhone(v); ev.target.value = v }
+        f[id] = v
+      })
+    })
+    $('#back').addEventListener('click', () => go(2))
+    $('#form').addEventListener('submit', submit)
+  }
+
+  function fmtPhone (v) {
+    const d = v.replace(/\D/g, '').slice(0, 10)
+    if (d.length < 4) return d
+    if (d.length < 7) return '(' + d.slice(0, 3) + ') ' + d.slice(3)
+    return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6)
+  }
+
+  function validate () {
+    const f = state.form
+    const e = {}
+    if (f.name.trim().length < 2) e.name = 'Enter your name.'
+    if (f.phone.replace(/\D/g, '').length < 10) e.phone = 'Enter a 10 digit phone number.'
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) e.email = 'That email does not look right.'
+    state.errors = e
+    return Object.keys(e).length === 0
+  }
+
+  /* Re-draw the form without replaying the entrance animation. */
+  function redrawDetails () {
+    renderDetails($('#panel'))
+    document.querySelectorAll('#panel .rise').forEach((el) => { el.classList.remove('rise') })
+  }
+
+  async function submit (ev) {
+    ev.preventDefault()
+    if (state.saving) return
+    state.banner = ''
+    if (!validate()) {
+      redrawDetails()
+      const bad = document.querySelector('.err:not(:empty)')
+      if (bad) {
+        const field = bad.parentElement
+        field.classList.add('shake')
+        field.querySelector('input, textarea').focus()
+      }
+      return
+    }
+    state.saving = true
+    redrawDetails()
+    try {
+      const r = await api.book({
+        service: state.service, barber: state.barber, date: state.date, time: state.time,
+        name: state.form.name, phone: state.form.phone, email: state.form.email, notes: state.form.notes,
+        website: $('#website') ? $('#website').value : ''
+      })
+      state.saving = false
+      if (!r.ok) {
+        state.banner = r.error || 'Could not book. Please try again.'
+        if (r.code === 'TAKEN') { state.time = null; state.slots = null; state.dir = -1; state.step = 2; render(); playStage(); loadDays(); return }
+        redrawDetails(); return
+      }
+      state.booking = r.booking
+      state.doneKind = 'new'
+      state.cancelAsk = false
+      state.doneError = ''
+      state.dir = 1
+      render()
+      playStage()
+      toTop()
+    } catch (e) {
+      state.saving = false
+      state.banner = 'Could not reach the shop. Check your connection and try again.'
+      redrawDetails()
+    }
+  }
+
+  /* Confirmation and manage page */
+  function newBooking () {
+    state.booking = null; state.editing = null; state.service = null; state.barber = null; state.date = null; state.time = null
+    state.days = []; state.slots = null; state.step = 0; state.dir = -1; state.banner = ''
+    state.cancelAsk = false; state.cancelBusy = false; state.doneError = ''; state.doneKind = 'new'
+    state.form = { name: '', phone: '', email: '', notes: '' }
+    Object.keys(slipPrev).forEach((k) => delete slipPrev[k])
+    render(); playStage()
+    toTop()
+  }
+
+  function renderDone (p) {
+    const b = state.booking
+    const shop = state.cfg.shop
+    const cancelled = b.status === 'Cancelled'
+    const bar = state.cfg.barbers.filter((x) => x.name === b.barber)[0] || { name: b.barber, photo: '' }
+    const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(shop.name + ' ' + shop.address)
+    const heads = { new: 'You are booked', updated: 'Booking updated', manage: 'Your booking', cancelled: 'Booking cancelled' }
+    const head = cancelled ? heads.cancelled : heads[state.doneKind] || heads.new
+    const mailNote = state.form.email ? ' A confirmation is on its way to ' + esc(state.form.email) + '.' : ''
+    const lead = cancelled
+      ? 'This appointment is cancelled and the chair is open again.'
+      : ({ new: 'See you soon.' + mailNote + ' Keep your booking number handy.', updated: 'Your new time is saved.' + mailNote, manage: 'Here are your details. You can change or cancel below.' }[state.doneKind] || '')
+    const fact = (k, i, inner) => '<div class="fact rise" style="--i:' + i + '"><dt>' + k + '</dt><dd>' + inner + '</dd></div>'
+    const facts = '<dl class="facts">' +
+      fact('When', 0, '<b>' + longDate(b.date) + '</b><span>' + time12(b.start) + ' to ' + time12(b.end) + ' &middot; ' + b.minutes + ' min</span>') +
+      fact('With', 1, '<span class="who"><span class="mini-av' + (bar.photo ? ' has-img' : '') + '"><span class="ini">' + initials(bar.name) + '</span>' +
+        (bar.photo ? '<img src="' + esc(bar.photo) + '" alt="" decoding="async">' : '') + '</span><span><b>' + esc(b.barber) + '</b><span>' + esc(b.service) + '</span></span></span>') +
+      fact('Where', 2, '<b>' + esc(shop.name) + '</b><span>' + esc(shop.address) + '</span>' + (shop.phone ? '<span>' + esc(shop.phone) + '</span>' : '') +
+        '<a class="link" href="' + maps + '" target="_blank" rel="noopener">Open in Maps</a>') +
+      fact('Pay', 3, '<b>' + money(b.price) + '</b><span>At the shop, cash or card</span>') +
+      fact('Booking', 4, '<b class="mono">' + esc(b.id) + '</b><span>Keep this number</span>') +
+      '</dl>'
+
+    let tail
+    if (cancelled) {
+      tail = '<div class="actions manage"><button type="button" class="btn primary" id="again">Make new booking</button></div>'
+    } else if (state.cancelAsk) {
+      tail = '<div class="ask" role="alertdialog" aria-label="Confirm cancellation"><p><b>Cancel this appointment?</b> The chair opens up for someone else.</p>' +
+        '<div class="row"><button type="button" class="btn danger" id="cancelYes"' + (state.cancelBusy ? ' disabled' : '') + '>' +
+        (state.cancelBusy ? '<span class="spin"></span>Cancelling' : 'Yes, cancel it') + '</button>' +
+        '<button type="button" class="btn" id="cancelNo"' + (state.cancelBusy ? ' disabled' : '') + '>Keep booking</button></div></div>'
+    } else {
+      const locked = !b.canChange
+      tail = (locked ? '<p class="lock">Changes close ' + shop.cancelHours + ' hours before your appointment. Please call the shop' + (shop.phone ? ' at ' + esc(shop.phone) : '') + '.</p>' : '') +
+        '<div class="actions manage"><button type="button" class="btn" id="edit"' + (locked ? ' disabled' : '') + '>Edit booking</button>' +
+        '<button type="button" class="btn danger" id="cancelAsk"' + (locked ? ' disabled' : '') + '>Cancel booking</button>' +
+        '<button type="button" class="btn primary" id="again">Make new booking</button></div>'
+    }
+
+    const badge = cancelled
+      ? '<svg class="done-badge cancelled" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36"/><path d="M25 25l22 22M47 25L25 47"/></svg>'
+      : '<svg class="done-badge" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36"/><path d="M21 37l10 10 20-22"/></svg>'
+    const key = b.id + b.status + state.doneKind
+    const again = state.doneKey === key
+    state.doneKey = key
+    p.innerHTML = '<div class="stage done' + (again ? ' still' : '') + '">' + badge + '<h2>' + head + '</h2><p class="lead">' + lead + '</p>' + facts +
+      (state.doneError ? '<div class="banner" role="alert" style="margin-top:18px">' + esc(state.doneError) + '</div>' : '') + tail + '</div>'
+
+    const on = (id, fn) => { const el = $('#' + id); if (el) el.addEventListener('click', fn) }
+    on('again', newBooking)
+    on('edit', startEdit)
+    on('cancelAsk', () => { state.cancelAsk = true; state.doneError = ''; render(); const k = $('#cancelNo'); if (k) k.focus() })
+    on('cancelNo', () => { state.cancelAsk = false; render() })
+    on('cancelYes', doCancel)
+  }
+
+  async function doCancel () {
+    if (state.cancelBusy) return
+    state.cancelBusy = true
+    state.doneError = ''
+    render()
+    try {
+      const r = await api.cancel({ token: state.booking.token })
+      state.cancelBusy = false
+      if (r.ok) {
+        state.booking = r.booking || Object.assign({}, state.booking, { status: 'Cancelled', canChange: false })
+        state.cancelAsk = false
+      } else {
+        state.doneError = r.error || 'Could not cancel. Please call the shop.'
+        state.cancelAsk = false
+      }
+    } catch (e) {
+      state.cancelBusy = false
+      state.cancelAsk = false
+      state.doneError = 'Could not reach the shop. Please try again.'
+    }
+    render()
+  }
+
+  /* Edit reuses the barber and time steps. The service stays the same. */
+  function startEdit () {
+    const b = state.booking
+    const svc = state.cfg.services.filter((s) => s.name === b.service)[0]
+    if (!svc) { state.doneError = 'This service can no longer be changed online. Please call the shop.'; render(); return }
+    state.editing = b
+    state.booking = null
+    state.service = svc.id
+    state.barber = b.barber
+    state.date = null; state.time = null; state.days = []; state.slots = null; state.banner = ''
+    state.cancelAsk = false; state.doneError = ''
+    state.dir = 1; state.step = 1
+    Object.keys(slipPrev).forEach((k) => delete slipPrev[k])
+    render(); playStage()
+    toTop()
+  }
+
+  function leaveEdit () {
+    state.booking = state.editing
+    state.editing = null
+    state.service = null; state.barber = null; state.date = null; state.time = null; state.days = []; state.slots = null; state.banner = ''
+    state.dir = -1
+    render(); playStage()
+  }
+
+  async function saveEdit () {
+    if (state.saving || !state.time) return
+    state.saving = true
+    state.banner = ''
+    renderTimeBody(false)
+    try {
+      const r = await api.reschedule({ token: state.editing.token, barber: state.barber, date: state.date, time: state.time })
+      state.saving = false
+      if (!r.ok) {
+        const msg = r.error || 'Could not save the change.'
+        if (r.code === 'TAKEN') { state.time = null; state.slots = null; renderSlip(); await loadDays() }
+        state.banner = msg
+        renderTimeBody(false)
+        return
+      }
+      state.booking = r.booking
+      state.editing = null
+      state.doneKind = 'updated'
+      state.cancelAsk = false; state.doneError = ''
+      state.dir = 1
+      render(); playStage()
+      toTop()
+    } catch (e) {
+      state.saving = false
+      state.banner = 'Could not reach the shop. Check your connection and try again.'
+      renderTimeBody(false)
+    }
+  }
+
+  /* Manage page: the link in the confirmation email is  your-site.com/book?manage=TOKEN  */
+  async function renderManage (token) {
+    state.doneKind = 'manage'
+    try {
+      const r = await api.booking({ token: token })
+      state.booking = r.booking
+      render(); playStage()
+    } catch (e) {
+      $('#stepsWrap').hidden = true
+      $('#panel').innerHTML = '<div class="stage"><h2>Booking not found</h2><p class="sub">That link may be old or mistyped. You can book a new time.</p>' +
+        '<div class="actions manage"><button type="button" class="btn primary" id="again">Make new booking</button></div></div>'
+      $('#again').addEventListener('click', () => { $('#stepsWrap').hidden = false; newBooking() })
+      playStage()
+    }
+  }
+
+  /* ------------------------------------------------------------------
+   * Boot
+   * ---------------------------------------------------------------- */
+  async function boot () {
+    $('#demoBadge').hidden = !DEMO
+    $('#panel').innerHTML = '<div class="stage"><div class="board">' + Array.from({ length: 5 }, () => '<div class="skel" style="height:78px"></div>').join('') + '</div></div>'
+    try {
+      state.cfg = await api.config()
+    } catch (e) {
+      $('#panel').innerHTML = '<div class="banner" role="alert">The booking system is not reachable right now. Please call the shop.</div>'
+      return
+    }
+    const c = state.cfg.shop
+    $('#shopNote').textContent = c.address + (c.phone ? ' - ' + c.phone : '')
+    const q = new URLSearchParams(location.search)
+    const token = q.get('manage') || q.get('cancel')
+    if (token) return renderManage(token)
+    render()
+    playStage()
+  }
+  boot()
+</script>
+
+</body>
+</html>

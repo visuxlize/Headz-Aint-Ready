@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
-import { SQUIRE } from '@/lib/squire-config'
 
 const LOGO_URL = 'https://seller-brand-assets-f.squarecdn.com/ML84BFGQFNRZQ/55115cf1910f30cc84857ca133d806e5.png?height=250'
 const HEADER_HEIGHT = 80
@@ -78,39 +77,33 @@ export function Header() {
         <nav className="hidden md:flex items-center gap-8">
           {nav.map(({ href, label }) =>
             label === 'Book' ? (
-              <a
+              <Link
                 key={href}
-                href={SQUIRE.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/book"
                 className={linkClass}
               >
                 {label}
-              </a>
+              </Link>
             ) : (
               <Link key={href} href={href} className={linkClass}>
                 {label}
               </Link>
             )
           )}
-          <a
-            href={SQUIRE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/book"
             className="bg-headz-red hover:bg-headz-redDark font-headz-display text-sm tracking-wide text-white px-4 py-2 rounded transition"
           >
             Book Now
-          </a>
+          </Link>
         </nav>
         <div className="md:hidden flex items-center gap-4">
-          <a
-            href={SQUIRE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/book"
             className="bg-headz-red font-headz-display text-sm tracking-wide text-white px-3 py-1.5 rounded"
           >
             Book
-          </a>
+          </Link>
         </div>
       </div>
     </header>

@@ -11,7 +11,6 @@ import {
 import { services } from '@/lib/db/schema'
 import { asc, eq } from 'drizzle-orm'
 import { SITE } from '@/lib/site-config'
-import { SQUIRE } from '@/lib/squire-config'
 import { formatServicePriceDisplay } from '@/lib/services/format-service-price'
 import { GOOGLE_READ_REVIEWS_URL, GOOGLE_WRITE_REVIEW_URL } from '@/lib/marketing/google-reviews'
 import { formatServiceDurationLabel, marketingServiceDescription } from '@/lib/marketing/price-list-ui'
@@ -284,26 +283,12 @@ export default async function HomePage() {
               <p className="text-center text-sm font-medium text-headz-black/90 lg:text-left">
                 Ready when you are — pick your cut on the next screen.
               </p>
-              <a
-                href={SQUIRE.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/book"
                 className="inline-flex min-h-[3.25rem] items-center justify-center bg-headz-red px-8 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-[var(--headz-red-dark)] hover:shadow-headz-red/25"
               >
                 Book your cut
-              </a>
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-headz-black/35 lg:justify-start">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden>
-                  <path
-                    d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Booking powered by Squire
-              </p>
+              </Link>
               <Link
                 href="#prices"
                 className="text-center text-sm font-medium text-headz-red underline-offset-4 hover:underline lg:text-left"

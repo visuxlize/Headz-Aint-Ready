@@ -3,8 +3,8 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { MARKETING_HERO_TENOR_GIF } from '@/lib/marketing/tenor-hero'
-import { SQUIRE } from '@/lib/squire-config'
 import { SITE } from '@/lib/site-config'
+import Link from 'next/link'
 
 type MarketingHeroProps = {
   playfairClassName: string
@@ -200,14 +200,12 @@ export function MarketingHero({ playfairClassName }: MarketingHeroProps) {
             className="marketing-hero-enter flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4"
             style={heroRestTogetherStyle}
           >
-            <a
-              href={SQUIRE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/book"
               className="inline-flex items-center justify-center border-2 border-headz-red bg-headz-red/25 px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-headz-red hover:shadow-headz-red/20"
             >
               Book appointment
-            </a>
+            </Link>
             <a
               href={`tel:${SITE.phoneTel}`}
               className="inline-flex items-center justify-center border border-white/35 bg-white/5 px-8 py-4 text-sm font-medium text-white backdrop-blur-[2px] transition hover:border-white/60 hover:bg-white/10"
