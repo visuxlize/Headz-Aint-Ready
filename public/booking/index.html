@@ -12,25 +12,25 @@
      and a paper booking slip on the right that fills in as you choose (the shop runs on paper tickets today).
      Motion idea: a barber pole stripe is the shop's heartbeat. It runs across the top and fills the progress bar. */
   :root {
-    --bg: #121110;
-    --surface: #1b1a18;
-    --surface-2: #262321;
-    --line: #38342f;
-    --fg: #f1ebe0;
-    --muted: #a8a195;
-    --accent: #d8402f;
-    --accent-hover: #ec5240;
+    --bg: #0d101e;
+    --surface: #151a31;
+    --surface-2: #1e2443;
+    --line: #2a3153;
+    --fg: #f4efe6;
+    --muted: #a5aac2;
+    --accent: #d8344c;
+    --accent-hover: #ee4a62;
     --accent-fg: #ffffff;
-    --pole-a: #d8402f;
-    --pole-b: #f1ebe0;
-    --pole-c: #2f4f8f;
-    --glow: rgba(216, 64, 47, 0.14);
-    --paper: #efe8d8;
-    --paper-fg: #1c1916;
+    --pole-a: #d8344c;
+    --pole-b: #f4efe6;
+    --pole-c: #3a62b3;
+    --glow: rgba(216, 52, 76, 0.16);
+    --paper: #f4efe6;
+    --paper-fg: #0d101e;
     --paper-muted: #6f675b;
     --paper-line: #c7bda6;
-    --shade: rgba(10, 9, 8, 0.82);
-    --focus: #f1ebe0;
+    --shade: rgba(8, 10, 22, 0.86);
+    --focus: #f4efe6;
     --ok: #7cc47f;
     --danger: #ff8a7a;
     --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
@@ -41,48 +41,48 @@
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #f3efe6;
+      --bg: #f4efe6;
       --surface: #fbf8f1;
       --surface-2: #ece6d8;
       --line: #d6cdb9;
-      --fg: #1c1916;
-      --muted: #6a6256;
-      --accent: #b82f21;
-      --accent-hover: #9d2418;
-      --pole-a: #b82f21;
+      --fg: #0d101e;
+      --muted: #5b5f78;
+      --accent: #c41e3a;
+      --accent-hover: #a31830;
+      --pole-a: #c41e3a;
       --pole-b: #fbf8f1;
       --pole-c: #24407a;
-      --glow: rgba(184, 47, 33, 0.08);
+      --glow: rgba(196, 30, 58, 0.08);
       --paper: #fffdf7;
-      --paper-fg: #1c1916;
+      --paper-fg: #0d101e;
       --paper-muted: #6f675b;
       --paper-line: #cfc5ae;
       --shade: rgba(20, 17, 14, 0.78);
-      --focus: #1c1916;
+      --focus: #0d101e;
       --ok: #2f7a35;
       --danger: #b3261e;
       color-scheme: light;
     }
   }
   :root[data-theme="light"] {
-    --bg: #f3efe6;
+    --bg: #f4efe6;
     --surface: #fbf8f1;
     --surface-2: #ece6d8;
     --line: #d6cdb9;
-    --fg: #1c1916;
-    --muted: #6a6256;
-    --accent: #b82f21;
-    --accent-hover: #9d2418;
-    --pole-a: #b82f21;
+    --fg: #0d101e;
+    --muted: #5b5f78;
+    --accent: #c41e3a;
+    --accent-hover: #a31830;
+    --pole-a: #c41e3a;
     --pole-b: #fbf8f1;
     --pole-c: #24407a;
-    --glow: rgba(184, 47, 33, 0.08);
+    --glow: rgba(196, 30, 58, 0.08);
     --paper: #fffdf7;
-    --paper-fg: #1c1916;
+    --paper-fg: #0d101e;
     --paper-muted: #6f675b;
     --paper-line: #cfc5ae;
     --shade: rgba(20, 17, 14, 0.78);
-    --focus: #1c1916;
+    --focus: #0d101e;
     --ok: #2f7a35;
     --danger: #b3261e;
     color-scheme: light;
@@ -102,8 +102,8 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   .glow {
-    position: absolute; inset: 0 0 auto 0; height: 640px; pointer-events: none;
-    background: radial-gradient(900px 420px at 82% -8%, var(--glow), transparent 70%);
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(620px circle at var(--mx, 82%) var(--my, 4%), var(--glow), transparent 65%);
   }
   button, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -407,13 +407,47 @@
 
   .loading-line { color: var(--muted); font-family: var(--font-mono); font-size: 13px; padding: 4px 0 14px; }
 
+
+  /* Site 2.0 touches: shine on buttons, glowing hover edges, livelier confirmation */
+  .btn.primary { position: relative; overflow: hidden; isolation: isolate; }
+  .btn.primary::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%); transform: translateX(-130%); transition: transform 0.8s var(--ease); }
+  .btn.primary:not(:disabled):hover::after { transform: translateX(130%); }
+  .item:hover, .card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 16px 32px -18px var(--accent); }
+  .day:not(:disabled):hover, .time:hover { box-shadow: 0 10px 22px -14px var(--accent); }
+  @keyframes pop { 0% { transform: scale(0.94); } 55% { transform: scale(1.05); } 100% { transform: translateY(-2px) scale(1.04); } }
+  .time[aria-checked="true"] { animation: pop 0.4s var(--ease); }
+  .steps button[aria-current="step"] .n { color: var(--accent); }
+
+  @keyframes ripple { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.7); opacity: 0; } }
+  .done-hero { position: relative; width: 72px; height: 72px; margin-bottom: 20px; }
+  .done-hero .done-badge { position: relative; z-index: 1; margin: 0; }
+  .done-hero i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: ripple 1.9s 0.5s ease-out 2 both; }
+  .done h2 .clip { display: inline-block; overflow: hidden; vertical-align: top; padding-right: 0.2em; }
+  .done h2 .w { display: inline-block; animation: wordIn 0.7s var(--ease) both; animation-delay: calc(var(--k, 0) * 90ms + 150ms); }
+  .when-chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 7px 16px 7px 12px; border-radius: 99px; background: var(--accent); color: #fff; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; animation: fadeUp 0.6s 0.55s var(--ease) both; }
+  .when-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: ripple 1.6s ease-out infinite; }
+  .facts { position: relative; box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8); }
+  .facts::before { content: ''; display: block; height: 7px; background: repeating-linear-gradient(-45deg, var(--pole-a) 0 10px, var(--pole-b) 10px 20px, var(--pole-c) 20px 30px, var(--pole-b) 30px 40px); background-size: 56px 56px; animation: pole 2.2s linear infinite; }
+  .fact { transition: background 0.25s; }
+  .fact:hover { background: var(--surface-2); }
+  .fact .mono { font-size: 22px; color: var(--accent); }
+  .mini-av { transition: transform 0.3s var(--ease), border-color 0.3s; }
+  .fact:hover .mini-av { transform: scale(1.08); border-color: var(--accent); }
+  .done.still h2 .w, .done.still .when-chip, .done.still .done-hero i { animation: none; }
+  .done.still .done-hero i { display: none; }
+
+  .confetti { position: absolute; left: 0; top: 150px; width: 100%; height: 0; pointer-events: none; z-index: 40; }
+  .confetti b { position: absolute; top: 0; left: var(--x); width: 8px; height: 14px; border-radius: 2px; background: var(--c); opacity: 0; animation: fall var(--d) var(--dl) cubic-bezier(0.2, 0.6, 0.4, 1) forwards; }
+  @keyframes fall { 0% { opacity: 1; transform: translate3d(0, -10px, 0) rotate(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), 560px, 0) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .slip, .rise, .stage, .shop-note, .brand p, .brand h1 .w { opacity: 1 !important; transform: none !important; }
   }
   /* Embedded inside the website: the site header and footer already show the brand. */
   .embed, .embed body { background: transparent; }
-  .embed .glow, .embed .pole, .embed header.top .brand { display: none; }
+  .embed .pole, .embed header.top .brand { display: none; }
   .embed header.top { min-height: 0; padding: 0; }
   .embed .wrap { padding-top: 16px; }
 </style>
@@ -462,7 +496,7 @@
   }
   if (EMBED) {
     document.documentElement.classList.add('embed')
-    document.documentElement.setAttribute('data-theme', 'light')
+    document.documentElement.setAttribute('data-theme', 'dark')
     const tell = () => window.parent.postMessage({ headz: 'height', value: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin)
     new ResizeObserver(tell).observe(document.documentElement)
     window.addEventListener('load', tell)
@@ -1115,6 +1149,39 @@
     toTop()
   }
 
+  /* A short burst of pole-colored confetti when a booking is made. */
+  function burst () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const old = document.querySelector('.confetti')
+    if (old) old.remove()
+    const colors = ['#d8344c', '#f4efe6', '#3a62b3', '#f4efe6', '#d8344c']
+    let html = ''
+    for (let i = 0; i < 46; i++) {
+      const x = 8 + Math.random() * 40
+      html += '<b style="--x:' + x.toFixed(1) + '%;--c:' + colors[i % colors.length] + ';--dx:' + Math.round((Math.random() - 0.3) * 320) +
+        'px;--r:' + Math.round(Math.random() * 900 - 300) + 'deg;--d:' + (1.5 + Math.random() * 1.3).toFixed(2) + 's;--dl:' + (Math.random() * 0.35).toFixed(2) + 's"></b>'
+    }
+    const box = document.createElement('div')
+    box.className = 'confetti'
+    box.setAttribute('aria-hidden', 'true')
+    box.innerHTML = html
+    document.querySelector('.wrap').appendChild(box)
+    setTimeout(() => box.remove(), 3600)
+  }
+
+  /* The soft light behind the page follows the cursor. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let glowFrame = 0
+    window.addEventListener('pointermove', (e) => {
+      if (glowFrame) return
+      glowFrame = requestAnimationFrame(() => {
+        glowFrame = 0
+        document.documentElement.style.setProperty('--mx', e.clientX + 'px')
+        document.documentElement.style.setProperty('--my', e.clientY + 'px')
+      })
+    }, { passive: true })
+  }
+
   function renderDone (p) {
     const b = state.booking
     const shop = state.cfg.shop
@@ -1160,8 +1227,16 @@
     const key = b.id + b.status + state.doneKind
     const again = state.doneKey === key
     state.doneKey = key
-    p.innerHTML = '<div class="stage done' + (again ? ' still' : '') + '">' + badge + '<h2>' + head + '</h2><p class="lead">' + lead + '</p>' + facts +
+    const words = head.split(' ').map((w, i) => '<span class="clip"><span class="w" style="--k:' + i + '">' + w + '</span></span>').join(' ')
+    const dayDiff = Math.round((Date.parse(b.date + 'T00:00:00Z') - Date.parse(ymd(new Date()) + 'T00:00:00Z')) / 864e5)
+    const chip = !cancelled && dayDiff >= 0
+      ? '<div class="when-chip">' + (dayDiff === 0 ? 'Today at ' + time12(b.start) : dayDiff === 1 ? 'Tomorrow at ' + time12(b.start) : 'In ' + dayDiff + ' days') + '</div>'
+      : ''
+    const hero = '<div class="done-hero">' + (cancelled ? '' : '<i></i><i style="animation-delay:1s"></i>') + badge + '</div>'
+    p.innerHTML = '<div class="stage done' + (again ? ' still' : '') + '">' + hero + '<h2>' + words + '</h2><p class="lead">' + lead + '</p>' + chip + facts +
       (state.doneError ? '<div class="banner" role="alert" style="margin-top:18px">' + esc(state.doneError) + '</div>' : '') + tail + '</div>'
+
+    if (!again && !cancelled && (state.doneKind === 'new' || state.doneKind === 'updated')) burst()
 
     const on = (id, fn) => { const el = $('#' + id); if (el) el.addEventListener('click', fn) }
     on('again', newBooking)

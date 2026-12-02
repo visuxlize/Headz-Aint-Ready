@@ -29,7 +29,7 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
   if (/^[A-Za-z0-9_-]{8,64}$/.test(token)) query.set('manage', token)
 
   return (
-    <main className="min-h-[70vh] bg-headz-cream">
+    <main className="min-h-[70vh] bg-headz-ink">
       <div className="mx-auto max-w-6xl px-0 sm:px-4">
         <SheetsBookingFrame src={`/booking/index.html?${query.toString()}`} />
       </div>
