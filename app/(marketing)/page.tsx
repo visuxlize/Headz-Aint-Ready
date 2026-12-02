@@ -7,9 +7,9 @@ import { GOOGLE_READ_REVIEWS_URL, GOOGLE_WRITE_REVIEW_URL } from '@/lib/marketin
 import { formatServiceDurationLabel, marketingServiceDescription } from '@/lib/marketing/price-list-ui'
 import { INSTAGRAM_PROFILE_URL, instagramGalleryPhotos } from '@/lib/marketing/instagram-gallery'
 import { MarketingHero } from '@/components/marketing/MarketingHero'
-import { FadeInOnScroll, FadeInOnScrollLi } from '@/components/marketing/FadeInOnScroll'
 import { DrawRule, Reveal } from '@/components/marketing/Reveal'
 import { CityStrip } from '@/components/marketing/CityStrip'
+import { CountUp, OpenNow, SeenClass, Spotlight, SplitHeading, Tilt } from '@/components/marketing/Motion'
 
 /** Rebuilt at most once a minute so Sheet edits show up quickly without hitting Google on every visit. */
 export const revalidate = 60
@@ -73,13 +73,9 @@ export default async function HomePage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80" />
         <Reveal variant="blur" className="relative max-w-4xl mx-auto text-center">
-          <h2 className="text-white font-light tracking-wide text-xl sm:text-2xl mb-1">
-            A compilation of the
-          </h2>
+          <h2 className="text-white font-light tracking-wide text-xl sm:text-2xl mb-1">A compilation of the</h2>
           <div className="w-16 h-px bg-white/50 mx-auto my-3" aria-hidden />
-          <h3 className="font-headz-display text-3xl text-white sm:text-4xl md:text-5xl tracking-wide">
-            Dream Team
-          </h3>
+          <h3 className="font-headz-display text-3xl text-white sm:text-4xl md:text-5xl tracking-wide">Dream Team</h3>
           <div className="mt-10 flex justify-center">
             <div className="w-full max-w-[280px] sm:max-w-[320px] mx-auto">
               <div className="aspect-[9/16] w-full rounded-xl overflow-hidden shadow-2xl ring-2 ring-white/20 bg-black/30">
@@ -96,336 +92,426 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      {/* History + reviews — light section with subtle brand-red wash (no inset “dark widget”) */}
-      <section className="relative overflow-hidden bg-[#fafaf8] px-4 py-20 sm:px-6">
+      {/* History, stats and reviews */}
+      <section className="relative overflow-hidden bg-headz-paper px-4 py-20 sm:px-6 sm:py-24">
         <div
-          className="pointer-events-none absolute -right-[min(18rem,25vw)] -top-32 h-[min(28rem,55vw)] w-[min(28rem,55vw)] rounded-full bg-[radial-gradient(circle_at_center,rgba(196,30,58,0.12),transparent_68%)]"
+          className="drift pointer-events-none absolute -right-40 -top-32 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(242,183,5,0.22),transparent_68%)]"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -left-[min(10rem,18vw)] bottom-0 h-[min(22rem,50vw)] w-[min(22rem,50vw)] rounded-full bg-[radial-gradient(circle_at_center,rgba(196,30,58,0.08),transparent_70%)]"
+          className="drift pointer-events-none absolute -left-32 bottom-0 h-[24rem] w-[24rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(196,30,58,0.12),transparent_70%)]"
           aria-hidden
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white/90 to-transparent" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-16 lg:grid-cols-2">
-          <Reveal variant="left">
-            <div className="mx-auto w-full max-w-md text-left lg:mx-0">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">
-                OVER 30 YEARS IN...
-              </p>
-              <h2 className="font-headz-display mb-5 text-5xl text-headz-black sm:text-6xl">The Industry</h2>
-              <p className="mb-10 text-base leading-relaxed text-headz-black/85">
-                <strong>30 years</strong> plus of experience. Since <strong>1995</strong>, we have been the only
-                barbershop in Queens still standing strong. We have set trends over the years. From classic to
-                modern precision haircuts.
-                <span className="mt-2 block text-xl font-bold text-headz-black">It&apos;s what we do!!!</span>
-              </p>
-              <div className="flex w-full flex-col gap-4">
-                <div className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-black/[0.07] bg-white/80 px-5 py-5 shadow-[0_8px_32px_-20px_rgba(196,30,58,0.25)] ring-1 ring-headz-red/[0.08] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-18px_rgba(196,30,58,0.4)]">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-headz-red text-white shadow-md shadow-headz-red/20">
-                    <RedCheckIcon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 pt-0.5">
-                    <p className="font-semibold text-headz-black">Open 7 Days</p>
-                    <p className="mt-1 text-sm leading-snug text-headz-gray">Mon – Sat: 9:30am – 7:00pm · Sun: 10:00am – 6:00pm</p>
-                  </div>
-                </div>
-                <div className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-black/[0.07] bg-white/80 px-5 py-5 shadow-[0_8px_32px_-20px_rgba(196,30,58,0.25)] ring-1 ring-headz-red/[0.08] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-18px_rgba(196,30,58,0.4)]">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-headz-red text-white shadow-md shadow-headz-red/20">
-                    <RedCheckIcon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 pt-0.5">
-                    <p className="font-semibold text-headz-black">Master Barbers</p>
-                    <p className="mt-1 text-sm leading-snug text-headz-gray">&amp; State of the art chairs</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-10 w-full space-y-3 border-t border-black/[0.06] pt-10">
-                <a
-                  href={GOOGLE_WRITE_REVIEW_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center rounded-xl bg-headz-red px-5 py-3.5 text-center text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_6px_20px_-6px_rgba(196,30,58,0.55)] transition hover:brightness-[0.92] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headz-red"
-                >
-                  Write a review
-                </a>
-                <a
-                  href={GOOGLE_READ_REVIEWS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center rounded-xl border border-headz-red/90 bg-white px-5 py-3.5 text-center text-[13px] font-semibold uppercase tracking-[0.2em] text-headz-red shadow-sm shadow-black/[0.04] transition hover:bg-headz-red/[0.04] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headz-red"
-                >
-                  Read reviews
-                </a>
-              </div>
-            </div>
-          </Reveal>
 
-          <div className="lg:pt-1">
-            <Reveal variant="right" delayMs={80}>
-              <h3 className="font-headz-display text-3xl text-headz-black sm:text-4xl">
-                Why Jackson Heights trusts the chair
-              </h3>
-              <DrawRule align="left" className="mt-4" />
-            </Reveal>
-            <ul className="mt-9 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {REVIEWS.map((r, index) => (
-                <FadeInOnScrollLi key={r.name} delayMs={120 + index * 90} className="list-none">
-                  <div className="flex h-full flex-col rounded-xl border border-black/[0.08] bg-white/75 p-5 shadow-[0_10px_36px_-22px_rgba(196,30,58,0.35)] ring-1 ring-headz-red/[0.06] backdrop-blur-[2px] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_44px_-20px_rgba(196,30,58,0.5)]">
-                    <p className="text-[15px] leading-none tracking-tight text-amber-500" aria-label="5 out of 5 stars">
-                      ★★★★★
-                    </p>
-                    <p className="mt-3 flex-1 text-[15px] leading-relaxed text-headz-black/88">{r.text}</p>
-                    <div className="mt-5 flex items-center gap-3 border-t border-black/[0.06] pt-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-headz-red/20 to-headz-red/5 text-xs font-bold text-headz-red ring-2 ring-headz-red/15">
-                        {r.name
-                          .split(/\s+/)
-                          .filter(Boolean)
-                          .slice(0, 2)
-                          .map((w) => w[0])
-                          .join('')
-                          .toUpperCase()}
-                      </div>
-                      <div className="min-w-0 text-left">
-                        <p className="truncate font-semibold text-headz-black">{r.name}</p>
-                        <p className="truncate text-sm text-headz-gray">{r.role}</p>
-                      </div>
-                    </div>
-                  </div>
-                </FadeInOnScrollLi>
-              ))}
-            </ul>
+        <div className="relative mx-auto max-w-7xl">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-headz-ink/15 ring-1 ring-headz-ink/15 lg:grid-cols-4">
+            {[
+              { n: 30, s: '+', label: 'Years in the chair' },
+              { n: 1995, s: '', label: 'Doors open since' },
+              { n: 7, s: '', label: 'Days a week' },
+              { n: barbersList.length, s: '', label: 'Master barbers' },
+            ].map((stat, i) => (
+              <Reveal
+                key={stat.label}
+                variant="up"
+                delayMs={i * 90}
+                className="bg-headz-paper px-5 py-8 text-center sm:py-10"
+              >
+                <p className="font-headz-street text-5xl leading-none text-headz-ink sm:text-6xl">
+                  <CountUp to={stat.n} suffix={stat.s} />
+                </p>
+                <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-headz-red">{stat.label}</p>
+              </Reveal>
+            ))}
           </div>
-        </div>
-      </section>
 
-      {/* Services — single focused band + one primary CTA */}
-      <section
-        id="services"
-        className="scroll-mt-6 border-t border-black/[0.06] bg-gradient-to-b from-white via-[#fafaf8] to-white py-20 px-4 sm:px-6"
-      >
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_24px_70px_-40px_rgba(196,30,58,0.28)] ring-1 ring-headz-red/10">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] lg:items-stretch">
-            <div className="relative p-8 sm:p-10 lg:p-12">
-              <div
-                className="pointer-events-none absolute -right-16 top-1/2 hidden h-48 w-48 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(196,30,58,0.12),transparent_65%)] lg:block"
-                aria-hidden
-              />
-              <p className="relative text-xs font-semibold uppercase tracking-[0.22em] text-headz-red">The chair is open</p>
-              <h2 className="font-headz-display relative mt-3 text-4xl text-headz-black sm:text-5xl">
-                Every age. Every texture.
-              </h2>
-              <p className="relative mt-4 max-w-xl text-base leading-relaxed text-headz-black/80">
-                Kids, adults, seniors — same shop standard. Book your service and barber in one flow, or walk in when
-                the door&apos;s spinning.
-              </p>
-              <ul className="relative mt-10 space-y-6 border-l-2 border-headz-red/45 pl-5">
-                {[
-                  { k: 'Kids', line: 'Patient hands, clean lines, confidence on the walk to school.' },
-                  { k: 'Adults', line: 'Fades, tapers, beards — Queens-level consistency every visit.' },
-                  { k: 'Seniors', line: 'Respectful pace, sharp finish, the dignity a long-time regular deserves.' },
-                ].map(({ k, line }) => (
-                  <li key={k} className="text-left">
-                    <span className="font-semibold text-headz-black">{k}</span>
-                    <span className="mt-1 block text-sm leading-snug text-headz-gray">{line}</span>
-                  </li>
+          <div className="mt-16 grid grid-cols-1 items-start gap-16 lg:grid-cols-2">
+            <Reveal variant="left">
+              <div className="mx-auto w-full max-w-md text-left lg:mx-0">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">
+                  OVER 30 YEARS IN...
+                </p>
+                <SplitHeading
+                  text="The Industry"
+                  className="font-headz-display mb-5 text-5xl text-headz-ink sm:text-6xl"
+                />
+                <p className="mb-10 text-base leading-relaxed text-headz-ink/85">
+                  <strong>30 years</strong> plus of experience. Since <strong>1995</strong>, we have been the only
+                  barbershop in Queens still standing strong. We have set trends over the years. From classic to modern
+                  precision haircuts.
+                  <span className="mt-2 block text-xl font-bold text-headz-ink">It&apos;s what we do!!!</span>
+                </p>
+                <div className="flex w-full flex-col gap-4">
+                  {[
+                    {
+                      t: 'Open 7 Days',
+                      d: 'Mon – Sat: 9:30am – 7:00pm · Sun: 10:00am – 6:00pm',
+                    },
+                    { t: 'Master Barbers', d: '& State of the art chairs' },
+                  ].map((c) => (
+                    <Tilt
+                      key={c.t}
+                      className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-headz-ink/10 bg-white/70 px-5 py-5 shadow-[0_10px_30px_-20px_rgba(16,16,15,0.5)] backdrop-blur-sm"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-headz-gold text-headz-ink shadow-md shadow-headz-gold/30">
+                        <RedCheckIcon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 pt-0.5">
+                        <p className="font-semibold text-headz-ink">{c.t}</p>
+                        <p className="mt-1 text-sm leading-snug text-headz-ink/60">{c.d}</p>
+                      </div>
+                    </Tilt>
+                  ))}
+                </div>
+                <div className="mt-10 w-full space-y-3 border-t border-headz-ink/10 pt-10">
+                  <a
+                    href={GOOGLE_WRITE_REVIEW_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-shine flex w-full items-center justify-center rounded-xl bg-headz-red px-5 py-3.5 text-center text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_8px_24px_-8px_rgba(196,30,58,0.6)] transition hover:-translate-y-0.5 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headz-red"
+                  >
+                    Write a review
+                  </a>
+                  <a
+                    href={GOOGLE_READ_REVIEWS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center rounded-xl border-2 border-headz-ink px-5 py-3.5 text-center text-[13px] font-semibold uppercase tracking-[0.2em] text-headz-ink transition hover:bg-headz-ink hover:text-headz-paper active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headz-ink"
+                  >
+                    Read reviews
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+
+            <div className="lg:pt-1">
+              <Reveal variant="right" delayMs={80}>
+                <h3 className="font-headz-display text-3xl text-headz-ink sm:text-4xl">
+                  Why Jackson Heights trusts the chair
+                </h3>
+                <DrawRule align="left" className="mt-4 !bg-headz-gold" />
+              </Reveal>
+              <ul className="mt-9 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {REVIEWS.map((r, index) => (
+                  <Reveal key={r.name} as="li" variant="up" delayMs={120 + index * 90} className="list-none">
+                    <Tilt className="flex h-full flex-col rounded-xl border border-headz-ink/10 bg-white p-5 shadow-[0_14px_36px_-22px_rgba(16,16,15,0.55)]">
+                      <p
+                        className="text-[15px] leading-none tracking-tight text-headz-gold"
+                        aria-label="5 out of 5 stars"
+                      >
+                        ★★★★★
+                      </p>
+                      <p className="mt-3 flex-1 text-[15px] leading-relaxed text-headz-ink/85">{r.text}</p>
+                      <div className="mt-5 flex items-center gap-3 border-t border-headz-ink/10 pt-4">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-headz-ink text-xs font-bold text-headz-gold">
+                          {r.name
+                            .split(/\s+/)
+                            .filter(Boolean)
+                            .slice(0, 2)
+                            .map((w) => w[0])
+                            .join('')
+                            .toUpperCase()}
+                        </div>
+                        <div className="min-w-0 text-left">
+                          <p className="truncate font-semibold text-headz-ink">{r.name}</p>
+                          <p className="truncate text-sm text-headz-ink/55">{r.role}</p>
+                        </div>
+                      </div>
+                    </Tilt>
+                  </Reveal>
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col justify-center gap-4 border-t border-black/10 bg-gradient-to-br from-headz-red/[0.07] via-white to-white p-8 sm:p-10 lg:w-[280px] lg:border-l lg:border-t-0 xl:w-[300px]">
-              <p className="text-center text-sm font-medium text-headz-black/90 lg:text-left">
-                Ready when you are — pick your cut on the next screen.
-              </p>
-              <Link
-                href="/book"
-                className="btn-shine inline-flex min-h-[3.25rem] items-center justify-center bg-headz-red px-8 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-[var(--headz-red-dark)] hover:shadow-headz-red/25"
-              >
-                Book your cut
-              </Link>
-              <Link
-                href="#prices"
-                className="text-center text-sm font-medium text-headz-red underline-offset-4 hover:underline lg:text-left"
-              >
-                Browse full price list
-              </Link>
-            </div>
           </div>
         </div>
       </section>
 
+      {/* Services: dark band with a cursor spotlight */}
+      <Spotlight className="overflow-hidden">
+        <section
+          id="services"
+          data-header-dark
+          className="relative scroll-mt-6 bg-headz-ink px-4 py-20 sm:px-6 sm:py-24"
+        >
+          <div
+            className="drift pointer-events-none absolute -left-24 top-0 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(196,30,58,0.35),transparent_68%)]"
+            aria-hidden
+          />
+          <div className="relative mx-auto max-w-6xl">
+            <Reveal className="flex flex-wrap items-center gap-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-headz-gold">The chair is open</p>
+              <OpenNow dark />
+            </Reveal>
+            <SplitHeading
+              text="Every age. Every texture."
+              className="font-headz-display mt-4 text-4xl leading-tight text-headz-paper sm:text-6xl"
+            />
+            <Reveal delayMs={150}>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-headz-paper/70">
+                Kids, adults, seniors, same shop standard. Book your service and barber in one flow, or walk in when the
+                door&apos;s spinning.
+              </p>
+            </Reveal>
+            <ul className="mt-12 grid list-none gap-4 p-0 md:grid-cols-3">
+              {[
+                {
+                  k: 'Kids',
+                  line: 'Patient hands, clean lines, confidence on the walk to school.',
+                },
+                {
+                  k: 'Adults',
+                  line: 'Fades, tapers, beards. Queens-level consistency every visit.',
+                },
+                {
+                  k: 'Seniors',
+                  line: 'Respectful pace, sharp finish, the dignity a long-time regular deserves.',
+                },
+              ].map(({ k, line }, i) => (
+                <Reveal key={k} as="li" variant="up" delayMs={i * 120} className="list-none">
+                  <Tilt className="group h-full rounded-2xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition-colors duration-300 hover:border-headz-gold/60 hover:bg-white/[0.07]">
+                    <span className="font-headz-street text-5xl leading-none text-headz-gold/90 transition-transform duration-500 group-hover:-translate-y-1">
+                      0{i + 1}
+                    </span>
+                    <p className="font-headz-display mt-5 text-2xl text-headz-paper">{k}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-headz-paper/65">{line}</p>
+                  </Tilt>
+                </Reveal>
+              ))}
+            </ul>
+            <Reveal delayMs={200} className="mt-12 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+              <Link
+                href="/book"
+                className="btn-shine inline-flex min-h-[3.25rem] items-center justify-center rounded-sm bg-headz-red px-10 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-white shadow-[0_10px_30px_-10px_rgba(196,30,58,0.8)] transition hover:-translate-y-0.5 hover:bg-[var(--headz-red-dark)]"
+              >
+                Book your cut
+              </Link>
+              <Link href="#prices" className="link-grow text-sm font-medium text-headz-gold">
+                Browse full price list
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      </Spotlight>
+
       <CityStrip />
 
-      {/* Team — centered row that stays centered whatever the headcount */}
-      <section id="team" className="mx-auto max-w-7xl px-3 py-16 sm:px-5 sm:py-20 md:px-6">
-        <Reveal>
-          <h2 className="font-headz-display mb-3 text-center text-3xl sm:text-4xl">The Dream Team</h2>
-        </Reveal>
-        <DrawRule className="mb-5" />
-        <Reveal delayMs={100}>
-          <p className="mx-auto mb-10 max-w-xl text-center text-sm text-headz-gray sm:mb-12 sm:text-base">
-            Headz Ain&apos;t Ready Master Barbers. Pick your favorite when you book.
-          </p>
-        </Reveal>
-        <div className="mx-auto flex w-full flex-wrap justify-center gap-x-3 gap-y-8 sm:gap-x-5 md:gap-x-7 lg:gap-x-9">
-          {barbersList.map((barber, index) => (
-            <Reveal
-              key={barber.id}
-              variant="scale"
-              delayMs={index * 90}
-              className="group w-[28%] min-w-0 sm:w-[21%] md:w-[15%] lg:w-[13.5%] lg:max-w-[168px]"
-            >
-              <div className="flex flex-col items-center text-center">
-                <div className="relative mb-2 aspect-square w-full overflow-hidden rounded-full bg-headz-black/10 ring-0 ring-headz-red/70 ring-offset-4 ring-offset-[var(--background)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_30px_-14px_rgba(12,12,12,0.55)] group-hover:ring-[3px] group-focus-within:ring-[3px] sm:mb-3">
-                  {barber.avatarUrl ? (
-                    <Image
-                      src={barber.avatarUrl}
-                      alt={barber.name}
-                      fill
-                      sizes="(max-width: 640px) 28vw, (max-width: 1024px) 15vw, 170px"
-                      unoptimized={barber.avatarUrl.startsWith('http')}
-                      className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center border-2 border-headz-red/15 bg-headz-cream">
-                      <span className="text-headz-red font-semibold leading-none tracking-tight [font-size:clamp(1rem,5vw,2.25rem)]">
-                        {barber.name
-                          .split(/\s+/)
-                          .filter(Boolean)
-                          .slice(0, 2)
-                          .map((w) => w[0])
-                          .join('')
-                          .toUpperCase() || '?'}
-                      </span>
-                    </div>
-                  )}
+      {/* Team: centered row that stays centered whatever the headcount */}
+      <section id="team" className="relative overflow-hidden bg-headz-concrete px-3 py-16 sm:px-5 sm:py-24 md:px-6">
+        <div className="mx-auto max-w-7xl">
+          <SplitHeading
+            text="The Dream Team"
+            className="font-headz-display mb-3 text-center text-4xl text-headz-ink sm:text-5xl"
+          />
+          <DrawRule className="mb-5 !bg-headz-red" />
+          <Reveal delayMs={100}>
+            <p className="mx-auto mb-12 max-w-xl text-center text-sm text-headz-ink/65 sm:mb-14 sm:text-base">
+              Headz Ain&apos;t Ready Master Barbers. Pick your favorite when you book.
+            </p>
+          </Reveal>
+          <div className="mx-auto flex w-full flex-wrap justify-center gap-x-3 gap-y-8 sm:gap-x-5 md:gap-x-7 lg:gap-x-9">
+            {barbersList.map((barber, index) => (
+              <Reveal
+                key={barber.id}
+                variant="scale"
+                delayMs={index * 90}
+                className="group w-[28%] min-w-0 sm:w-[21%] md:w-[15%] lg:w-[13.5%] lg:max-w-[168px]"
+              >
+                <div
+                  className="float-slow flex flex-col items-center text-center"
+                  style={{ animationDelay: `${(index % 5) * -1.1}s` }}
+                >
+                  <div className="relative mb-2 aspect-square w-full overflow-hidden rounded-full bg-headz-ink/10 ring-0 ring-headz-gold ring-offset-4 ring-offset-[var(--headz-concrete)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:shadow-[0_22px_34px_-14px_rgba(16,16,15,0.6)] group-hover:ring-[4px] group-focus-within:ring-[4px] sm:mb-3">
+                    {barber.avatarUrl ? (
+                      <Image
+                        src={barber.avatarUrl}
+                        alt={barber.name}
+                        fill
+                        sizes="(max-width: 640px) 28vw, (max-width: 1024px) 15vw, 170px"
+                        unoptimized={barber.avatarUrl.startsWith('http')}
+                        className="object-cover grayscale-[35%] transition duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:grayscale-0"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-headz-ink">
+                        <span className="font-headz-street leading-none tracking-wide text-headz-gold [font-size:clamp(1.4rem,6vw,2.75rem)]">
+                          {barber.name
+                            .split(/\s+/)
+                            .filter(Boolean)
+                            .slice(0, 2)
+                            .map((w) => w[0])
+                            .join('')
+                            .toUpperCase() || '?'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="w-full truncate px-0.5 text-sm font-semibold leading-tight text-headz-ink transition-colors duration-300 group-hover:text-headz-red md:text-base">
+                    {barber.name}
+                  </h3>
+                  <span
+                    aria-hidden
+                    className="mt-1 block h-0.5 w-0 bg-headz-red transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-8"
+                  />
+                  <p className="mt-1 text-xs leading-tight text-headz-ink/60 md:text-[0.8rem]">
+                    {barber.title || 'Master Barber'}
+                  </p>
                 </div>
-                <h3 className="w-full truncate px-0.5 text-sm font-semibold leading-tight text-headz-black transition-colors duration-300 group-hover:text-headz-red md:text-base">
-                  {barber.name}
-                </h3>
-                <span
-                  aria-hidden
-                  className="mt-1 block h-0.5 w-0 bg-headz-red transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-8"
-                />
-                <p className="mt-1 text-xs leading-tight text-headz-gray md:text-[0.8rem]">{barber.title || 'Master Barber'}</p>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Price list + gallery */}
-      <section id="prices" className="border-t border-black/10 bg-white py-20 px-4 sm:px-6">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.28fr)] lg:gap-x-10 lg:gap-y-10 lg:items-start xl:gap-x-12">
-          <div className="min-w-0 w-full text-left">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">Rates &amp; timing</p>
-            <h2 className="font-headz-display mb-3 text-3xl leading-tight text-headz-black sm:text-4xl">Price list</h2>
-            <DrawRule align="left" className="mb-5" />
-            <p className="mb-10 max-w-xl text-sm leading-relaxed text-headz-black/70">
-              Straight from the chair — every service gets a line, a little context, and the time we lock in for you.
-            </p>
-            <div className="w-full max-w-none divide-y divide-black/10 border-t border-black/10">
-              {priceRows.map((row, i) => (
-                <Reveal
-                  key={row.id}
-                  as="article"
-                  delayMs={Math.min(i, 8) * 60}
-                  className="group py-7 transition-[padding] duration-300 first:pt-0 last:pb-0 hover:pl-3"
-                >
-                  <h3 className="text-lg font-semibold tracking-tight text-headz-black transition-colors duration-300 group-hover:text-headz-red">{row.name}</h3>
-                  <p className="mt-2 max-w-xl text-[15px] italic leading-relaxed text-headz-black/65">
-                    {marketingServiceDescription(row)}
-                  </p>
-                  <p className="mt-3 text-[15px] tabular-nums text-headz-black/85">
-                    <span className="font-bold text-headz-black">{formatServicePriceDisplay(row)}</span>
-                    <span className="mx-1.5 inline text-headz-black/35" aria-hidden>
-                      ·
-                    </span>{' '}
-                    <span className="font-normal">{formatServiceDurationLabel(row.durationMinutes)}</span>
-                  </p>
-                </Reveal>
-              ))}
+      <Spotlight className="overflow-hidden">
+        <section id="prices" data-header-dark className="relative bg-headz-ink px-4 py-20 sm:px-6 sm:py-24">
+          <div
+            className="drift pointer-events-none absolute -right-32 top-20 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(242,183,5,0.16),transparent_68%)]"
+            aria-hidden
+          />
+          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-x-12">
+            <div className="min-w-0 w-full text-left">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-gold">
+                Rates &amp; timing
+              </p>
+              <SplitHeading
+                text="Price list"
+                className="font-headz-display mb-3 text-4xl leading-tight text-headz-paper sm:text-5xl"
+              />
+              <DrawRule align="left" className="mb-5 !bg-headz-gold" />
+              <p className="mb-10 max-w-xl text-sm leading-relaxed text-headz-paper/65">
+                Straight from the chair. Every service gets a line, a little context, and the time we lock in for you.
+              </p>
+              <div className="w-full max-w-none divide-y divide-white/10 border-t border-white/10">
+                {priceRows.map((row, i) => (
+                  <Reveal
+                    key={row.id}
+                    as="article"
+                    delayMs={Math.min(i, 8) * 60}
+                    className="group py-6 transition-[padding] duration-300 hover:pl-3"
+                  >
+                    <SeenClass seenClass="leader-seen">
+                      <div className="flex items-baseline gap-3">
+                        <h3 className="text-lg font-semibold tracking-tight text-headz-paper transition-colors duration-300 group-hover:text-headz-gold">
+                          {row.name}
+                        </h3>
+                        <span className="leader" aria-hidden />
+                        <span className="font-headz-street text-2xl tabular-nums tracking-wide text-headz-gold">
+                          {formatServicePriceDisplay(row)}
+                        </span>
+                      </div>
+                    </SeenClass>
+                    <p className="mt-2 max-w-xl text-[15px] italic leading-relaxed text-headz-paper/55">
+                      {marketingServiceDescription(row)}
+                    </p>
+                    <p className="mt-2 text-[13px] uppercase tracking-[0.14em] tabular-nums text-headz-paper/45">
+                      {formatServiceDurationLabel(row.durationMinutes)}
+                    </p>
+                  </Reveal>
+                ))}
+              </div>
+              <div className="mt-8 border-t border-white/10 pt-6 text-sm text-headz-paper/55">
+                <p>{SITE.hoursShort}</p>
+              </div>
             </div>
-            <div className="mt-8 border-t border-black/10 pt-6 text-sm text-headz-gray">
-              <p>{SITE.hoursShort}</p>
-            </div>
-          </div>
-          <div className="flex min-w-0 w-full flex-col text-left">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">Fresh out the chair</p>
-            <h2 className="font-headz-display mb-3 text-3xl leading-tight text-headz-black sm:text-4xl">The Work</h2>
-            <DrawRule align="left" className="mb-5" />
-            <p className="mb-10 max-w-xl text-sm leading-relaxed text-headz-black/70">
-              Stills from our{' '}
-              <a
-                href={INSTAGRAM_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-headz-red underline-offset-2 hover:underline"
-              >
-                Instagram @headzaintready.nyc
-              </a>
-              . Tap a photo to open the original post — follow for lineups, reels, and shop drops.
-            </p>
-            <div className="grid w-full grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
-              {instagramGalleryPhotos.map((item, i) => (
-                <Reveal key={item.postUrl} variant="scale" delayMs={(i % 4) * 80} className="min-w-0">
+
+            <div className="flex min-w-0 w-full flex-col text-left">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-gold">
+                Fresh out the chair
+              </p>
+              <SplitHeading
+                text="The Work"
+                className="font-headz-display mb-3 text-4xl leading-tight text-headz-paper sm:text-5xl"
+              />
+              <DrawRule align="left" className="mb-5 !bg-headz-gold" />
+              <p className="mb-10 max-w-xl text-sm leading-relaxed text-headz-paper/65">
+                Stills from our{' '}
                 <a
-                  href={item.postUrl}
+                  href={INSTAGRAM_PROFILE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative aspect-[4/5] w-full min-w-0 overflow-hidden rounded-sm bg-neutral-200 ring-1 ring-black/[0.08] transition duration-300 hover:ring-headz-red/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headz-red"
+                  className="link-grow font-medium text-headz-gold"
                 >
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    className="object-cover object-center transition duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]"
-                    sizes="(max-width: 1024px) 45vw, 360px"
-                    unoptimized
-                  />
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent px-1 py-2 text-center text-[8px] font-semibold uppercase tracking-wider text-white opacity-0 transition group-hover:opacity-100 sm:text-[9px] sm:py-2.5">
-                    Open in Instagram
-                  </span>
+                  Instagram @headzaintready.nyc
                 </a>
-                </Reveal>
-              ))}
+                . Tap a photo to open the original post. Follow for lineups, reels, and shop drops.
+              </p>
+              <div className="grid w-full grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
+                {instagramGalleryPhotos.map((item, i) => (
+                  <SeenClass key={item.postUrl} className="min-w-0" seenClass="is-seen">
+                    <div className="wipe" style={{ transitionDelay: `${(i % 4) * 110}ms` }}>
+                      <a
+                        href={item.postUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group relative block aspect-[4/5] w-full min-w-0 overflow-hidden rounded-sm bg-neutral-800 ring-1 ring-white/10 transition duration-300 hover:ring-headz-gold/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-headz-gold"
+                      >
+                        <Image
+                          src={item.src}
+                          alt={item.alt}
+                          fill
+                          className="object-cover object-center grayscale-[30%] transition duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08] group-hover:grayscale-0"
+                          sizes="(max-width: 1024px) 45vw, 360px"
+                          unoptimized
+                        />
+                        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent px-1 py-2 text-center text-[8px] font-semibold uppercase tracking-wider text-headz-gold opacity-0 transition group-hover:opacity-100 sm:text-[9px] sm:py-2.5">
+                          Open in Instagram
+                        </span>
+                      </a>
+                    </div>
+                  </SeenClass>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Spotlight>
 
       <CityStrip />
 
-      {/* Contact */}
-      <section id="contact" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
-        <Reveal>
-          <h2 className="font-headz-display text-center text-3xl sm:text-4xl mb-3">Contact</h2>
-        </Reveal>
-        <DrawRule className="mb-8" />
-        <div className="flex flex-col sm:flex-row justify-center gap-6 sm:gap-10 text-center">
-          <Reveal delayMs={0}>
-            <a href={`tel:${SITE.phoneTel}`} className="link-grow text-headz-red font-medium">
-              {SITE.phone}
-            </a>
+      {/* Contact: loud red band */}
+      <section
+        id="contact"
+        data-header-dark
+        className="relative overflow-hidden bg-headz-red px-4 py-20 sm:px-6 sm:py-24"
+      >
+        <div
+          className="drift pointer-events-none absolute -left-20 -top-20 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(242,183,5,0.35),transparent_68%)]"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-6xl text-center">
+          <SplitHeading
+            text="Come through."
+            className="font-headz-street text-6xl leading-none tracking-wide text-white sm:text-8xl"
+          />
+          <Reveal delayMs={150} className="mt-5 flex justify-center">
+            <OpenNow dark />
           </Reveal>
-          <Reveal delayMs={90}>
-            <a href={`mailto:${SITE.email}`} className="link-grow text-headz-red font-medium">
-              {SITE.email}
-            </a>
-          </Reveal>
-          <Reveal delayMs={180}>
-            <a
-              href={SITE.addressUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-grow text-headz-red font-medium"
-            >
-              {SITE.address}
-            </a>
+          <div className="mt-10 flex flex-col justify-center gap-6 text-center sm:flex-row sm:gap-12">
+            <Reveal delayMs={0}>
+              <a href={`tel:${SITE.phoneTel}`} className="link-grow text-lg font-semibold text-white">
+                {SITE.phone}
+              </a>
+            </Reveal>
+            <Reveal delayMs={90}>
+              <a href={`mailto:${SITE.email}`} className="link-grow text-lg font-semibold text-white">
+                {SITE.email}
+              </a>
+            </Reveal>
+            <Reveal delayMs={180}>
+              <a
+                href={SITE.addressUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-grow text-lg font-semibold text-white"
+              >
+                {SITE.address}
+              </a>
+            </Reveal>
+          </div>
+          <Reveal delayMs={260}>
+            <p className="mt-6 text-sm text-white/80">{SITE.hours}</p>
           </Reveal>
         </div>
-        <Reveal delayMs={260}>
-          <p className="text-center mt-5 text-headz-gray text-sm">{SITE.hours}</p>
-        </Reveal>
       </section>
     </div>
   )

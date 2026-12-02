@@ -12,6 +12,16 @@
   --headz-red-dark: #9e1830;
   --headz-cream: #f5f0e8;
   --headz-gray: #6b7280;
+  /* Site 2.0: asphalt, concrete, taxi gold */
+  --headz-gold: #f2b705;
+  --headz-ink: #10100f;
+  --headz-concrete: #e7e0d2;
+  --headz-paper: #f7f3ea;
+  /* Channel versions so Tailwind opacity shorthand (text-headz-paper/70) works */
+  --headz-gold-rgb: 242 183 5;
+  --headz-ink-rgb: 16 16 15;
+  --headz-concrete-rgb: 231 224 210;
+  --headz-paper-rgb: 247 243 234;
 }
 
 @layer base {
@@ -378,7 +388,115 @@
   background-size: 100% 2px;
 }
 
+/* Site 2.0 motion helpers */
+.font-headz-street {
+  font-family: var(--font-headz-street), Impact, 'Arial Narrow Bold', sans-serif;
+}
+
+/* Words slide up out of a mask, one after another. */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.split-word > span {
+  display: inline-block;
+  transform: translateY(110%) rotate(4deg);
+  transform-origin: left bottom;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.split-seen .split-word > span {
+  transform: none;
+}
+
+/* Soft glow that follows the cursor inside a dark section. */
+.spotlight::after {
+  z-index: 5;
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 30%), rgba(242, 183, 5, 0.13), transparent 65%);
+  opacity: var(--spot, 0);
+  transition: opacity 0.4s ease;
+}
+
+/* A slow float, each avatar on its own rhythm. */
+@keyframes headz-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.float-slow {
+  animation: headz-float 5.5s ease-in-out infinite;
+}
+
+/* Live "open now" dot. */
+@keyframes headz-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: headz-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Price rows: dotted leader grows between the name and the price. */
+.leader {
+  flex: 1;
+  min-width: 1.5rem;
+  height: 0;
+  border-bottom: 2px dotted rgba(247, 243, 234, 0.28);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+.leader-seen .leader {
+  transform: scaleX(1);
+}
+
+/* Gallery photos wipe in with a clip. */
+.wipe {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-seen .wipe {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Slow drifting light behind dark sections. */
+@keyframes headz-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4%, -6%, 0) scale(1.15); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+.drift {
+  animation: headz-drift 16s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .float-slow,
+  .drift,
+  .live-dot::after {
+    animation: none;
+  }
+  .split-word > span {
+    transform: none;
+    transition: none;
+  }
+  .leader {
+    transform: none;
+    transition: none;
+  }
+  .wipe {
+    clip-path: none;
+    transition: none;
+  }
   .city-track {
     animation: none;
   }

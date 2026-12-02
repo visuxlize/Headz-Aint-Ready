@@ -22,7 +22,7 @@ function prefersReducedMotion(): boolean {
  * True once the element has scrolled into view (and stays true).
  * With reduced motion turned on in the visitor's system, it is true straight away.
  */
-function useInView<T extends Element>(rootMargin = '0px 0px -8% 0px') {
+export function useInView<T extends Element>(rootMargin = '0px 0px -8% 0px') {
   const ref = useRef<T>(null)
   const [seen, setSeen] = useState(false)
 

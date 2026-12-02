@@ -60,8 +60,8 @@ export function Header() {
 
   const isDark = !atTop && darkSection
   const headerBg = isDark
-    ? 'bg-headz-black/95 backdrop-blur-sm border-b border-white/20'
-    : 'bg-white/95 backdrop-blur-sm border-b border-black/10'
+    ? 'bg-headz-ink/90 backdrop-blur-md border-b border-white/15'
+    : 'bg-headz-paper/90 backdrop-blur-md border-b border-black/10'
   const textClass = isDark
     ? 'text-white hover:text-white'
     : 'text-headz-black hover:text-headz-black'
