@@ -74,14 +74,42 @@ const MAX_SYNC_PER_RUN = 40
  * PURE LOGIC (no Google services in here, so it can be unit tested in Node)
  * ------------------------------------------------------------------------- */
 
-/** '09:30' -> 570. Returns NaN when the text is not a valid 24h time. */
+/**
+ * '09:30' -> 570, '9:30 AM' -> 570, '3pm' -> 900, '12:00 AM' -> 0.
+ * Reads 24 hour and 12 hour text. Returns NaN when it is neither.
+ */
 function toMinutes (text) {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(String(text).trim())
+  const t = String(text).trim()
+  let m = /^(\d{1,2}):(\d{2})$/.exec(t)
+  if (m) {
+    const h24 = Number(m[1])
+    const min24 = Number(m[2])
+    if (h24 > 23 || min24 > 59) return NaN
+    return h24 * 60 + min24
+  }
+  m = /^(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?$/i.exec(t)
   if (!m) return NaN
-  const h = Number(m[1])
-  const min = Number(m[2])
-  if (h > 23 || min > 59) return NaN
+  let h = Number(m[1])
+  const min = Number(m[2] || 0)
+  if (h < 1 || h > 12 || min > 59) return NaN
+  const pm = m[3].toLowerCase() === 'p'
+  if (pm && h !== 12) h += 12
+  if (!pm && h === 12) h = 0
   return h * 60 + min
+}
+
+/** 900 -> '3:00 PM'. This is how times are shown in the Sheet and in emails. */
+function fromMinutes12 (mins) {
+  if (mins >= 1440) return '12:00 AM'
+  const h24 = Math.floor(mins / 60)
+  const m = mins % 60
+  return (h24 % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h24 >= 12 ? 'PM' : 'AM')
+}
+
+/** '15:00' -> '3:00 PM' (anything unreadable is returned as it came). */
+function time12_ (text) {
+  const m = toMinutes(text)
+  return isNaN(m) ? String(text) : fromMinutes12(m)
 }
 
 /** 570 -> '09:30' */
@@ -92,7 +120,7 @@ function fromMinutes (mins) {
 }
 
 /**
- * Turns a sheet cell like '09:30-13:00, 14:00-19:00' into [[570,780],[840,1140]].
+ * Turns a sheet cell like '9:30 AM-1:00 PM, 2:00 PM-7:00 PM' (or 24 hour '09:30-13:00') into [[570,780],[840,1140]].
  * 'OFF', blank or anything unreadable becomes [] (closed). Two ranges let a barber
  * take a lunch break.
  */
@@ -186,7 +214,13 @@ function parseEventRef_ (cell) {
 
 function ss_ () { return SpreadsheetApp.getActiveSpreadsheet() }
 
-function tz_ () { return ss_().getSpreadsheetTimeZone() }
+/**
+ * Shop time zone. A sheet uploaded from Excel has no time zone set, so getSpreadsheetTimeZone()
+ * comes back empty. Fall back to the script zone, then to New York (the shop is in Queens).
+ */
+function tz_ () {
+  return ss_().getSpreadsheetTimeZone() || Session.getScriptTimeZone() || 'America/New_York'
+}
 
 function sheet_ (name) {
   const sh = ss_().getSheetByName(name)
@@ -530,8 +564,8 @@ function createBooking_ (req) {
 
     const sh = sheet_(TAB.BOOKINGS)
     sh.appendRow([
-      id, Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm'), req.date,
-      fromMinutes(start), fromMinutes(end), barber.name, svc.name, svc.price,
+      id, Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd h:mm a'), req.date,
+      fromMinutes12(start), fromMinutes12(end), barber.name, svc.name, svc.price,
       svc.minutes, name, phone, email, notes, 'Confirmed', 'Website', token, '', ''
     ])
     SpreadsheetApp.flush()
@@ -574,7 +608,7 @@ function rescheduleBooking_ (req) {
     if (!barber) return { ok: false, error: 'Sorry, that time was just taken. Please pick another.', code: 'TAKEN' }
 
     const before = bookingFromRow_(ctx, r)
-    sh.getRange(found.rowNum, B.DATE + 1, 1, 3).setValues([[req.date, fromMinutes(start), fromMinutes(start + duration)]])
+    sh.getRange(found.rowNum, B.DATE + 1, 1, 3).setValues([[req.date, fromMinutes12(start), fromMinutes12(start + duration)]])
     sh.getRange(found.rowNum, B.BARBER + 1).setValue(barber.name)
     SpreadsheetApp.flush()
 
@@ -632,7 +666,7 @@ function notify_ (ctx, kind, b, phone, email, notes, siteUrl, before) {
   const shop = setting_(ctx.settings, 'Shop name', "Headz Ain't Ready")
   const owner = setting_(ctx.settings, 'Owner notification email', '')
   const address = setting_(ctx.settings, 'Address', '')
-  const nice = b.date + ' at ' + b.start
+  const nice = b.date + ' at ' + time12_(b.start)
   const headline = { new: 'You are booked', changed: 'Your booking was changed', cancelled: 'Your booking is cancelled' }[kind]
   const ownerTag = { new: 'New booking', changed: 'Booking changed', cancelled: 'Booking cancelled' }[kind]
   try {
@@ -657,7 +691,7 @@ function notify_ (ctx, kind, b, phone, email, notes, siteUrl, before) {
         to: owner,
         subject: ownerTag + ': ' + b.barber + ' ' + nice,
         body: b.name + ' (' + phone + ')\n' + b.service + ' with ' + b.barber + '\n' + nice +
-          (before ? '\nWas: ' + before.barber + ' ' + before.date + ' at ' + before.start : '') +
+          (before ? '\nWas: ' + before.barber + ' ' + before.date + ' at ' + time12_(before.start) : '') +
           (notes ? '\nNotes: ' + notes : '') + '\nBooking ' + b.id
       })
     }
@@ -919,6 +953,7 @@ function ensureTab_ (name) {
  */
 function setupBookingSheets () {
   const wb = ss_()
+  if (!wb.getSpreadsheetTimeZone()) wb.setSpreadsheetTimeZone('America/New_York')
 
   // Bookings
   const bk = ensureTab_(TAB.BOOKINGS)
@@ -953,8 +988,8 @@ function setupBookingSheets () {
     hr.getRange(1, 1, 1, head.length).setValues([head])
     style_(hr.getRange(1, 1, 1, head.length))
     hr.setFrozenRows(1)
-    const weekday = '09:30-19:00'
-    const sun = '10:00-18:00'
+    const weekday = '9:30 AM-7:00 PM'
+    const sun = '10:00 AM-6:00 PM'
     // Photos come from the website's own image files. Swap in any image URL you like.
     const photo = function (file) {
       return 'https://headzaintready.com/_next/image?url=%2Fmarketing-team%2F' + file + '.png&w=640&q=75'
@@ -975,7 +1010,7 @@ function setupBookingSheets () {
     hr.setColumnWidth(11, 260)
     hr.setColumnWidth(12, 230)
     hr.setColumnWidth(13, 160)
-    hr.getRange(13, 1).setValue('Hours format: 09:30-19:00. Use OFF for a day off. Two windows allow a lunch break: 09:30-13:00, 14:00-19:00')
+    hr.getRange(13, 1).setValue('Hours format: 9:30 AM-7:00 PM. Use OFF for a day off. Two windows allow a lunch break: 9:30 AM-1:00 PM, 2:00 PM-7:00 PM')
       .setFontStyle('italic').setNumberFormat('@')
   }
 
@@ -1121,7 +1156,7 @@ function renderDayView () {
   const grid = []
   for (let r = 0; r < rows; r++) {
     const t = first + r * step
-    const line = [fromMinutes(t)]
+    const line = [fromMinutes12(t)]
     barbers.forEach(function (b) {
       const open = b.hours[wd].some(function (rg) { return t >= rg[0] && t < rg[1] })
       line.push(open ? '' : '-')
