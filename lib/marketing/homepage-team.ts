@@ -34,11 +34,6 @@ export const HOMEPAGE_TEAM = [
     image: '/marketing-team/Carlos-2026.png',
   },
   {
-    displayName: 'Angel',
-    slugAliases: ['angle-miranda', 'angel'],
-    image: '/marketing-team/Angel.png',
-  },
-  {
     displayName: 'Victor',
     slugAliases: ['victor-zambrano', 'victor'],
     image: '/marketing-team/Victor.png',

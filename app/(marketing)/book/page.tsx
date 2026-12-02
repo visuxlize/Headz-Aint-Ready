@@ -11,7 +11,7 @@ type SearchParams = Promise<{ manage?: string | string[]; cancel?: string | stri
  * Booking page. The booking app itself lives in public/booking/index.html and
  * talks to a Google Apps Script web app (the Google Sheet is the database).
  *
- * Set NEXT_PUBLIC_BOOKING_API_URL to the Apps Script web app URL (ends in /exec).
+ * Set BOOKING_API_URL (or NEXT_PUBLIC_BOOKING_API_URL) in Vercel for Production AND Preview, then redeploy, to the Apps Script web app URL (ends in /exec).
  * With no value the page runs in demo mode with sample data and saves nothing,
  * which keeps preview deployments safe.
  *
@@ -23,7 +23,7 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
   const token = pick(sp.manage) || pick(sp.cancel)
 
   const query = new URLSearchParams({ embed: '1' })
-  const api = process.env.NEXT_PUBLIC_BOOKING_API_URL?.trim()
+  const api = (process.env.BOOKING_API_URL || process.env.NEXT_PUBLIC_BOOKING_API_URL || '').trim()
   if (api) query.set('api', api)
   // Tokens are 32 hex characters. Anything else is ignored.
   if (/^[A-Za-z0-9_-]{8,64}$/.test(token)) query.set('manage', token)

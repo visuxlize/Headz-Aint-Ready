@@ -4,7 +4,7 @@ The /book page runs on a Google Sheet. No Squire.
 
 - Page: `app/(marketing)/book/page.tsx` shows `public/booking/index.html` in a frame.
 - Backend: `google-apps-script/booking/Code.gs` (paste into the Sheet's Apps Script).
-- Env: `NEXT_PUBLIC_BOOKING_API_URL` = the Apps Script web app URL (ends in `/exec`).
+- Env: `BOOKING_API_URL` (or `NEXT_PUBLIC_BOOKING_API_URL`) = the Apps Script web app URL (ends in `/exec`). In Vercel tick Production AND Preview, then redeploy.
   Empty means demo mode: sample data, nothing saved. Preview deploys stay safe.
 
 ## Go live

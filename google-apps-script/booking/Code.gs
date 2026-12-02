@@ -965,7 +965,6 @@ function setupBookingSheets () {
       ['Jesus', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Jesus'), '', ''],
       ['Liseth', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Liseth'), '', ''],
       ['Carlos', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Carlos-2026'), '', ''],
-      ['Angel', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Angel'), '', ''],
       ['Victor', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Victor'), '', '']
     ]
     hr.getRange(2, 1, 40, head.length).setNumberFormat('@')
