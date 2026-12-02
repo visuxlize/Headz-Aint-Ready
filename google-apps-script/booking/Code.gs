@@ -5,6 +5,7 @@
  *   1. Create a NEW Google Sheet named "Headz Booking" (separate from the ticket log).
  *      Best if the SHOP OWNER's Google account owns it, so the calendars land in their account.
  *   2. Extensions > Apps Script. Delete the starter code, paste this whole file, Save.
+ *   2b. Set "Reply-to email" on the Booking Settings tab to the shop inbox, so customer replies go there.
  *   3. Pick `setupBookingSheets` in the function dropdown and press Run.
  *      Approve the permissions prompt (it asks for Sheets, Mail and Calendar access).
  *   4. Deploy > New deployment > type: Web app.
@@ -675,7 +676,8 @@ function notify_ (ctx, kind, b, phone, email, notes, siteUrl, before) {
       // can make the shop send emails that point to some other site.
       const base = String(setting_(ctx.settings, 'Website booking page', '')).trim()
       const link = base ? base + '?manage=' + b.token : ''
-      MailApp.sendEmail({
+      const replyTo = String(setting_(ctx.settings, 'Reply-to email', '')).trim()
+      const mail = {
         to: email,
         subject: headline + ': ' + b.service + ' with ' + b.barber + ' on ' + nice,
         name: shop,
@@ -684,7 +686,10 @@ function notify_ (ctx, kind, b, phone, email, notes, siteUrl, before) {
           ' (' + b.minutes + ' min)<br>$' + b.price + ' due at the shop<br>Booking ' + b.id + '</p>' +
           '<p>' + esc_(address) + '</p>' +
           (link && kind !== 'cancelled' ? '<p><a href="' + link + '">Change or cancel your booking</a></p>' : '')
-      })
+      }
+      // Replies go to the shop inbox instead of the account that owns this script.
+      if (replyTo) mail.replyTo = replyTo
+      MailApp.sendEmail(mail)
     }
     if (owner) {
       MailApp.sendEmail({
@@ -1115,6 +1120,7 @@ function upgradeSheets_ () {
   const wanted = [
     ['Calendar sync', 'NO', 'YES puts every booking on a Google Calendar per barber. Use the Headz Booking menu > Turn on calendar sync.'],
     ['Owner calendar email', '', 'Owner\'s Google email. Used by Headz Booking menu > Share calendars with owner.'],
+    ['Reply-to email', '', 'Customer replies go here (the shop inbox). Leave blank and replies go to the account that owns this script.'],
     ['Website booking page', 'https://headzaintready.com/book', 'Address of the booking page on the website. Emails link to it for change and cancel.']
   ]
   wanted.forEach(function (w) {
