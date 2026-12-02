@@ -72,9 +72,6 @@ export function Footer() {
             >
               Book your cut →
             </Link>
-            <Link href="/auth/login" className="text-white/50 hover:text-white text-sm">
-              Staff login
-            </Link>
           </div>
           <p className="text-white/50 text-sm">© {new Date().getFullYear()} Headz Ain&apos;t Ready Barbershop Inc.</p>
         </div>

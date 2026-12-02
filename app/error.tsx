@@ -22,8 +22,6 @@ export default function Error({
       onPrimary={() => reset()}
       secondaryHref="/"
       secondaryLabel="Back to home"
-      tertiaryHref="/dashboard"
-      tertiaryLabel="Staff dashboard"
     />
   )
 }
