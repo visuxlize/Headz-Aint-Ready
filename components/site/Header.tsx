@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
 
 const LOGO_URL = '/headz-logo.png'
-const HEADER_HEIGHT = 80
 
 const nav = [
   { href: '/', label: 'Home' },
@@ -16,29 +15,15 @@ const nav = [
   { href: '/#contact', label: 'Contact' },
 ]
 
-/** Returns true when the sticky header is over a dark section (so we use white text). */
-function isOverDarkSection(): boolean {
-  if (typeof document === 'undefined') return false
-  const darkSections = document.querySelectorAll('[data-header-dark]')
-  if (darkSections.length === 0) return false
-  for (let i = 0; i < darkSections.length; i++) {
-    const rect = darkSections[i].getBoundingClientRect()
-    if (rect.top < HEADER_HEIGHT && rect.bottom > 0) return true
-  }
-  return false
-}
-
 const AT_TOP_THRESHOLD = 8
 
 export function Header() {
   const pathname = usePathname()
   const [atTop, setAtTop] = useState(true)
-  const [darkSection, setDarkSection] = useState(false)
 
   const update = useCallback(() => {
     const scrollY = typeof window !== 'undefined' ? window.scrollY : 0
     setAtTop(scrollY < AT_TOP_THRESHOLD)
-    setDarkSection(isOverDarkSection())
   }, [])
 
   useEffect(() => {
@@ -58,21 +43,20 @@ export function Header() {
     return () => clearTimeout(t)
   }, [pathname, update])
 
-  const isDark = !atTop && darkSection
-  const headerBg = isDark
-    ? 'bg-headz-ink/90 backdrop-blur-md border-b border-white/15'
-    : 'bg-headz-paper/90 backdrop-blur-md border-b border-black/10'
-  const textClass = isDark
-    ? 'text-white hover:text-white'
-    : 'text-headz-black hover:text-headz-black'
-  const linkClass = `text-sm font-headz-display tracking-wide transition-colors duration-200 ${textClass}`
+  // The header always uses the logo's navy so the logo sits on its own color with no visible box.
+  const linkClass =
+    'link-grow text-sm font-headz-display tracking-wide text-headz-paper/85 transition-colors duration-200 hover:text-white'
 
   return (
-    <header className={`sticky top-0 z-50 ${headerBg} transition-[background-color,border-color] duration-200`}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex justify-between items-center h-16">
-        <Link href="/" className={`flex items-center gap-2 shrink-0 ${textClass}`} aria-label="Headz Ain't Ready home">
+    <header
+      className={`sticky top-0 z-50 border-b bg-headz-ink transition-[border-color] duration-300 ${
+        atTop ? 'border-transparent' : 'border-white/10'
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex justify-between items-center h-[4.5rem]">
+        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Headz Ain't Ready home">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, no optimizer needed */}
-          <img src={LOGO_URL} alt="" className="h-10 w-auto max-w-[140px] object-contain" />
+          <img src={LOGO_URL} alt="" className="logo-blend h-16 w-auto max-w-[170px] object-contain transition-transform duration-300 hover:scale-105" />
         </Link>
         <nav className="hidden md:flex items-center gap-8">
           {nav.map(({ href, label }) =>

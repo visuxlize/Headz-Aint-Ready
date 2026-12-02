@@ -6,16 +6,16 @@ const LOGO_URL = '/headz-logo.png'
 
 export function Footer() {
   return (
-    <footer className="bg-headz-black text-white">
+    <footer className="bg-headz-ink text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <Image
               src={LOGO_URL}
               alt="Headz Ain't Ready Barbershop"
-              width={64}
-              height={62}
-              className="h-16 w-auto rounded-md object-contain"
+              width={82}
+              height={80}
+              className="logo-blend h-20 w-auto object-contain"
             />
             <p className="text-white/70 text-sm mt-2">{SITE.tagline}</p>
           </div>
@@ -68,7 +68,7 @@ export function Footer() {
           <div className="flex gap-6">
             <Link
               href="/book"
-              className="text-headz-red hover:underline font-medium text-sm"
+              className="text-headz-accent hover:underline font-medium text-sm"
             >
               Book your cut →
             </Link>

@@ -13,15 +13,15 @@
   --headz-cream: #f5f0e8;
   --headz-gray: #6b7280;
   /* Site 2.0: asphalt, concrete, taxi gold */
-  --headz-gold: #f2b705;
-  --headz-ink: #10100f;
+  --headz-accent: #e23a52;
+  --headz-ink: #0d101e;
   --headz-concrete: #e7e0d2;
-  --headz-paper: #f7f3ea;
+  --headz-paper: #f4efe6;
   /* Channel versions so Tailwind opacity shorthand (text-headz-paper/70) works */
-  --headz-gold-rgb: 242 183 5;
-  --headz-ink-rgb: 16 16 15;
+  --headz-accent-rgb: 226 58 82;
+  --headz-ink-rgb: 13 16 30;
   --headz-concrete-rgb: 231 224 210;
-  --headz-paper-rgb: 247 243 234;
+  --headz-paper-rgb: 244 239 230;
 }
 
 @layer base {
@@ -282,7 +282,7 @@
   position: relative;
   overflow: hidden;
   padding: 1.25rem 0 1.15rem;
-  background: #0c0c0b;
+  background: #0d101e;
   color: #f1ece1;
   /* ragged top and bottom, like tape torn off a wall */
   clip-path: polygon(
@@ -352,9 +352,9 @@
   opacity: 0.92;
 }
 .city-bullet-r {
-  background: #f2b705;
-  border-color: #f2b705;
-  color: #0c0c0b;
+  background: #c41e3a;
+  border-color: #c41e3a;
+  color: #f1ece1;
 }
 
 /* A soft light sweeps across a button on hover. */
@@ -418,7 +418,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 30%), rgba(242, 183, 5, 0.13), transparent 65%);
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 30%), rgba(226, 58, 82, 0.13), transparent 65%);
   opacity: var(--spot, 0);
   transition: opacity 0.4s ease;
 }
@@ -503,4 +503,10 @@
   .btn-shine::after {
     display: none;
   }
+}
+
+/* Feathers the logo's own navy background into whatever navy surface it sits on. */
+.logo-blend {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%);
 }

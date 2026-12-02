@@ -16,7 +16,7 @@ module.exports = {
           redDark: 'var(--headz-red-dark)',
           cream: 'var(--headz-cream)',
           gray: 'var(--headz-gray)',
-          gold: 'rgb(var(--headz-gold-rgb) / <alpha-value>)',
+          accent: 'rgb(var(--headz-accent-rgb) / <alpha-value>)',
           ink: 'rgb(var(--headz-ink-rgb) / <alpha-value>)',
           concrete: 'rgb(var(--headz-concrete-rgb) / <alpha-value>)',
           paper: 'rgb(var(--headz-paper-rgb) / <alpha-value>)',
