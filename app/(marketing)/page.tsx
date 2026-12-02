@@ -17,6 +17,7 @@ import { formatServiceDurationLabel, marketingServiceDescription } from '@/lib/m
 import { INSTAGRAM_PROFILE_URL, instagramGalleryPhotos } from '@/lib/marketing/instagram-gallery'
 import { MarketingHero } from '@/components/marketing/MarketingHero'
 import { FadeInOnScroll, FadeInOnScrollLi } from '@/components/marketing/FadeInOnScroll'
+import { DrawRule, PoleDivider, Reveal } from '@/components/marketing/Reveal'
 
 export const dynamic = 'force-dynamic'
 
@@ -120,7 +121,7 @@ export default async function HomePage() {
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80" />
-        <div className="relative max-w-4xl mx-auto text-center">
+        <Reveal variant="blur" className="relative max-w-4xl mx-auto text-center">
           <h2 className="text-white font-light tracking-wide text-xl sm:text-2xl mb-1">
             A compilation of the
           </h2>
@@ -141,7 +142,7 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* History + reviews — light section with subtle brand-red wash (no inset “dark widget”) */}
@@ -156,7 +157,7 @@ export default async function HomePage() {
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white/90 to-transparent" aria-hidden />
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-16 lg:grid-cols-2">
-          <FadeInOnScroll>
+          <Reveal variant="left">
             <div className="mx-auto w-full max-w-md text-left lg:mx-0">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">
                 OVER 30 YEARS IN...
@@ -169,7 +170,7 @@ export default async function HomePage() {
                 <span className="mt-2 block text-xl font-bold text-headz-black">It&apos;s what we do!!!</span>
               </p>
               <div className="flex w-full flex-col gap-4">
-                <div className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-black/[0.07] bg-white/80 px-5 py-5 shadow-[0_8px_32px_-20px_rgba(196,30,58,0.25)] ring-1 ring-headz-red/[0.08] backdrop-blur-sm">
+                <div className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-black/[0.07] bg-white/80 px-5 py-5 shadow-[0_8px_32px_-20px_rgba(196,30,58,0.25)] ring-1 ring-headz-red/[0.08] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-18px_rgba(196,30,58,0.4)]">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-headz-red text-white shadow-md shadow-headz-red/20">
                     <RedCheckIcon className="h-4 w-4" />
                   </span>
@@ -178,7 +179,7 @@ export default async function HomePage() {
                     <p className="mt-1 text-sm leading-snug text-headz-gray">Mon – Sat: 9:30am – 7:00pm · Sun: 10:00am – 6:00pm</p>
                   </div>
                 </div>
-                <div className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-black/[0.07] bg-white/80 px-5 py-5 shadow-[0_8px_32px_-20px_rgba(196,30,58,0.25)] ring-1 ring-headz-red/[0.08] backdrop-blur-sm">
+                <div className="flex w-full min-w-0 items-start gap-4 rounded-2xl border border-black/[0.07] bg-white/80 px-5 py-5 shadow-[0_8px_32px_-20px_rgba(196,30,58,0.25)] ring-1 ring-headz-red/[0.08] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-18px_rgba(196,30,58,0.4)]">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-headz-red text-white shadow-md shadow-headz-red/20">
                     <RedCheckIcon className="h-4 w-4" />
                   </span>
@@ -207,18 +208,19 @@ export default async function HomePage() {
                 </a>
               </div>
             </div>
-          </FadeInOnScroll>
+          </Reveal>
 
           <div className="lg:pt-1">
-            <FadeInOnScroll delayMs={80}>
+            <Reveal variant="right" delayMs={80}>
               <h3 className="font-headz-display text-3xl text-headz-black sm:text-4xl">
                 Why Jackson Heights trusts the chair
               </h3>
-            </FadeInOnScroll>
+              <DrawRule align="left" className="mt-4" />
+            </Reveal>
             <ul className="mt-9 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {REVIEWS.map((r, index) => (
                 <FadeInOnScrollLi key={r.name} delayMs={120 + index * 90} className="list-none">
-                  <div className="flex h-full flex-col rounded-xl border border-black/[0.08] bg-white/75 p-5 shadow-[0_10px_36px_-22px_rgba(196,30,58,0.35)] ring-1 ring-headz-red/[0.06] backdrop-blur-[2px]">
+                  <div className="flex h-full flex-col rounded-xl border border-black/[0.08] bg-white/75 p-5 shadow-[0_10px_36px_-22px_rgba(196,30,58,0.35)] ring-1 ring-headz-red/[0.06] backdrop-blur-[2px] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_44px_-20px_rgba(196,30,58,0.5)]">
                     <p className="text-[15px] leading-none tracking-tight text-amber-500" aria-label="5 out of 5 stars">
                       ★★★★★
                     </p>
@@ -285,7 +287,7 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/book"
-                className="inline-flex min-h-[3.25rem] items-center justify-center bg-headz-red px-8 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-[var(--headz-red-dark)] hover:shadow-headz-red/25"
+                className="btn-shine inline-flex min-h-[3.25rem] items-center justify-center bg-headz-red px-8 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-[var(--headz-red-dark)] hover:shadow-headz-red/25"
               >
                 Book your cut
               </Link>
@@ -300,48 +302,61 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Team — single row; columns shrink on small screens, roomier on tablet/desktop */}
+      <PoleDivider />
+
+      {/* Team — centered row that stays centered whatever the headcount */}
       <section id="team" className="mx-auto max-w-7xl px-3 py-16 sm:px-5 sm:py-20 md:px-6">
-        <h2 className="font-headz-display mb-3 text-center text-3xl sm:mb-4">The Dream Team</h2>
-        <p className="mx-auto mb-8 max-w-xl text-center text-sm text-headz-gray sm:mb-10 sm:text-base">
-          Headz Ain&apos;t Ready Master Barbers. Pick your favorite when you book.
-        </p>
-        <div className="mx-auto grid w-full grid-cols-7 gap-x-1.5 gap-y-0 sm:gap-x-2 md:gap-x-4 lg:gap-x-6 xl:gap-x-8">
-          {barbersList.map((barber) => (
-            <div
+        <Reveal>
+          <h2 className="font-headz-display mb-3 text-center text-3xl sm:text-4xl">The Dream Team</h2>
+        </Reveal>
+        <DrawRule className="mb-5" />
+        <Reveal delayMs={100}>
+          <p className="mx-auto mb-10 max-w-xl text-center text-sm text-headz-gray sm:mb-12 sm:text-base">
+            Headz Ain&apos;t Ready Master Barbers. Pick your favorite when you book.
+          </p>
+        </Reveal>
+        <div className="mx-auto flex w-full flex-wrap justify-center gap-x-3 gap-y-8 sm:gap-x-5 md:gap-x-7 lg:gap-x-9">
+          {barbersList.map((barber, index) => (
+            <Reveal
               key={barber.id}
-              className="min-w-0 flex flex-col items-center text-center"
+              variant="scale"
+              delayMs={index * 90}
+              className="group w-[28%] min-w-0 sm:w-[21%] md:w-[15%] lg:w-[13.5%] lg:max-w-[168px]"
             >
-              <div className="relative mb-1.5 aspect-square w-full overflow-hidden rounded-full bg-headz-black/10 sm:mb-2 md:mb-3">
-                {barber.avatarUrl ? (
-                  <Image
-                    src={barber.avatarUrl}
-                    alt={barber.name}
-                    fill
-                    sizes="(max-width: 480px) 13vw, (max-width: 768px) 12vw, (max-width: 1024px) 11vw, 120px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center border-2 border-headz-red/15 bg-headz-cream">
-                    <span className="text-headz-red font-semibold leading-none tracking-tight [font-size:clamp(0.65rem,3.2vw,2.25rem)]">
-                      {barber.name
-                        .split(/\s+/)
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map((w) => w[0])
-                        .join('')
-                        .toUpperCase() || '?'}
-                    </span>
-                  </div>
-                )}
+              <div className="flex flex-col items-center text-center">
+                <div className="relative mb-2 aspect-square w-full overflow-hidden rounded-full bg-headz-black/10 ring-0 ring-headz-red/70 ring-offset-4 ring-offset-[var(--background)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_30px_-14px_rgba(12,12,12,0.55)] group-hover:ring-[3px] group-focus-within:ring-[3px] sm:mb-3">
+                  {barber.avatarUrl ? (
+                    <Image
+                      src={barber.avatarUrl}
+                      alt={barber.name}
+                      fill
+                      sizes="(max-width: 640px) 28vw, (max-width: 1024px) 15vw, 170px"
+                      className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center border-2 border-headz-red/15 bg-headz-cream">
+                      <span className="text-headz-red font-semibold leading-none tracking-tight [font-size:clamp(1rem,5vw,2.25rem)]">
+                        {barber.name
+                          .split(/\s+/)
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((w) => w[0])
+                          .join('')
+                          .toUpperCase() || '?'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <h3 className="w-full truncate px-0.5 text-sm font-semibold leading-tight text-headz-black transition-colors duration-300 group-hover:text-headz-red md:text-base">
+                  {barber.name}
+                </h3>
+                <span
+                  aria-hidden
+                  className="mt-1 block h-0.5 w-0 bg-headz-red transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-8"
+                />
+                <p className="mt-1 text-xs leading-tight text-headz-gray md:text-[0.8rem]">Master Barber</p>
               </div>
-              <h3 className="w-full truncate px-0.5 text-[0.62rem] font-semibold leading-tight text-headz-black sm:px-0 sm:text-xs md:text-sm">
-                {barber.name}
-              </h3>
-              <p className="mt-0.5 text-[0.5rem] leading-tight text-headz-gray sm:text-[0.65rem] md:text-xs">
-                Master Barber
-              </p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -352,13 +367,19 @@ export default async function HomePage() {
           <div className="min-w-0 w-full text-left">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">Rates &amp; timing</p>
             <h2 className="font-headz-display mb-3 text-3xl leading-tight text-headz-black sm:text-4xl">Price list</h2>
+            <DrawRule align="left" className="mb-5" />
             <p className="mb-10 max-w-xl text-sm leading-relaxed text-headz-black/70">
               Straight from the chair — every service gets a line, a little context, and the time we lock in for you.
             </p>
             <div className="w-full max-w-none divide-y divide-black/10 border-t border-black/10">
-              {priceRows.map((row) => (
-                <article key={row.id} className="py-7 first:pt-0 last:pb-0">
-                  <h3 className="text-lg font-semibold tracking-tight text-headz-black">{row.name}</h3>
+              {priceRows.map((row, i) => (
+                <Reveal
+                  key={row.id}
+                  as="article"
+                  delayMs={Math.min(i, 8) * 60}
+                  className="group py-7 transition-[padding] duration-300 first:pt-0 last:pb-0 hover:pl-3"
+                >
+                  <h3 className="text-lg font-semibold tracking-tight text-headz-black transition-colors duration-300 group-hover:text-headz-red">{row.name}</h3>
                   <p className="mt-2 max-w-xl text-[15px] italic leading-relaxed text-headz-black/65">
                     {marketingServiceDescription(row)}
                   </p>
@@ -369,7 +390,7 @@ export default async function HomePage() {
                     </span>{' '}
                     <span className="font-normal">{formatServiceDurationLabel(row.durationMinutes)}</span>
                   </p>
-                </article>
+                </Reveal>
               ))}
             </div>
             <div className="mt-8 border-t border-black/10 pt-6 text-sm text-headz-gray">
@@ -379,6 +400,7 @@ export default async function HomePage() {
           <div className="flex min-w-0 w-full flex-col text-left">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-headz-red">Fresh out the chair</p>
             <h2 className="font-headz-display mb-3 text-3xl leading-tight text-headz-black sm:text-4xl">The Work</h2>
+            <DrawRule align="left" className="mb-5" />
             <p className="mb-10 max-w-xl text-sm leading-relaxed text-headz-black/70">
               Stills from our{' '}
               <a
@@ -392,9 +414,9 @@ export default async function HomePage() {
               . Tap a photo to open the original post — follow for lineups, reels, and shop drops.
             </p>
             <div className="grid w-full grid-cols-2 gap-2 sm:gap-2.5 md:gap-3">
-              {instagramGalleryPhotos.map((item) => (
+              {instagramGalleryPhotos.map((item, i) => (
+                <Reveal key={item.postUrl} variant="scale" delayMs={(i % 4) * 80} className="min-w-0">
                 <a
-                  key={item.postUrl}
                   href={item.postUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -404,7 +426,7 @@ export default async function HomePage() {
                     src={item.src}
                     alt={item.alt}
                     fill
-                    className="object-cover object-center transition duration-300 group-hover:scale-[1.02]"
+                    className="object-cover object-center transition duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]"
                     sizes="(max-width: 1024px) 45vw, 360px"
                     unoptimized
                   />
@@ -412,32 +434,46 @@ export default async function HomePage() {
                     Open in Instagram
                   </span>
                 </a>
+                </Reveal>
               ))}
             </div>
           </div>
         </div>
       </section>
 
+      <PoleDivider />
+
       {/* Contact */}
       <section id="contact" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
-        <h2 className="font-headz-display text-center text-3xl mb-4">Contact</h2>
-        <div className="flex flex-col sm:flex-row justify-center gap-8 text-center">
-          <a href={`tel:${SITE.phoneTel}`} className="text-headz-red font-medium hover:underline">
-            {SITE.phone}
-          </a>
-          <a href={`mailto:${SITE.email}`} className="text-headz-red font-medium hover:underline">
-            {SITE.email}
-          </a>
-          <a
-            href={SITE.addressUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-headz-red font-medium hover:underline"
-          >
-            {SITE.address}
-          </a>
+        <Reveal>
+          <h2 className="font-headz-display text-center text-3xl sm:text-4xl mb-3">Contact</h2>
+        </Reveal>
+        <DrawRule className="mb-8" />
+        <div className="flex flex-col sm:flex-row justify-center gap-6 sm:gap-10 text-center">
+          <Reveal delayMs={0}>
+            <a href={`tel:${SITE.phoneTel}`} className="link-grow text-headz-red font-medium">
+              {SITE.phone}
+            </a>
+          </Reveal>
+          <Reveal delayMs={90}>
+            <a href={`mailto:${SITE.email}`} className="link-grow text-headz-red font-medium">
+              {SITE.email}
+            </a>
+          </Reveal>
+          <Reveal delayMs={180}>
+            <a
+              href={SITE.addressUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-grow text-headz-red font-medium"
+            >
+              {SITE.address}
+            </a>
+          </Reveal>
         </div>
-        <p className="text-center mt-4 text-headz-gray text-sm">{SITE.hours}</p>
+        <Reveal delayMs={260}>
+          <p className="text-center mt-5 text-headz-gray text-sm">{SITE.hours}</p>
+        </Reveal>
       </section>
     </div>
   )

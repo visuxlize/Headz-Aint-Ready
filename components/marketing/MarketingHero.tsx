@@ -202,7 +202,7 @@ export function MarketingHero({ playfairClassName }: MarketingHeroProps) {
           >
             <Link
               href="/book"
-              className="inline-flex items-center justify-center border-2 border-headz-red bg-headz-red/25 px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-headz-red hover:shadow-headz-red/20"
+              className="btn-shine inline-flex items-center justify-center border-2 border-headz-red bg-headz-red/25 px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-lg transition hover:bg-headz-red hover:shadow-headz-red/20"
             >
               Book appointment
             </Link>

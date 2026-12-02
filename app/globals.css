@@ -250,3 +250,70 @@
     animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Motion: barber pole divider, button shine, growing link underline
+ * ------------------------------------------------------------------------- */
+
+/* 45 degree stripes: a 40px stripe cycle is 56.5685px wide, so the slide loops with no jump. */
+@keyframes headz-pole-slide {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: 56.5685px;
+  }
+}
+
+.headz-pole {
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    #c41e3a 0 10px,
+    #f5f0e8 10px 20px,
+    #1f3a8a 20px 30px,
+    #f5f0e8 30px 40px
+  );
+  background-size: 56.5685px 100%;
+  animation: headz-pole-slide 2.6s linear infinite;
+}
+
+/* A soft light sweeps across a button on hover. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-shine:hover::after,
+.btn-shine:focus-visible::after {
+  transform: translateX(130%);
+}
+
+/* Underline that grows from the left on hover. */
+.link-grow {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.link-grow:hover,
+.link-grow:focus-visible {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headz-pole {
+    animation: none;
+  }
+  .btn-shine::after {
+    display: none;
+  }
+}

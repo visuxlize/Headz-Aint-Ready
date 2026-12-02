@@ -92,7 +92,7 @@ export function Header() {
           )}
           <Link
             href="/book"
-            className="bg-headz-red hover:bg-headz-redDark font-headz-display text-sm tracking-wide text-white px-4 py-2 rounded transition"
+            className="btn-shine bg-headz-red hover:bg-headz-redDark font-headz-display text-sm tracking-wide text-white px-4 py-2 rounded transition"
           >
             Book Now
           </Link>
