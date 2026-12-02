@@ -425,6 +425,21 @@ function doPost (e) {
   }
 }
 
+/** All rows of the Booking Services tab, for the website price list. Price 0 means "Price varies". */
+function menu_ () {
+  return sheet_(TAB.SERVICES).getDataRange().getValues().slice(1)
+    .filter(function (r) { return r[0] })
+    .map(function (r) {
+      return {
+        name: String(r[0]).trim(),
+        minutes: Number(r[1]) || 30,
+        price: Number(r[2]) || 0,
+        description: String(r[3] || ''),
+        online: String(r[4]).toUpperCase() !== 'NO'
+      }
+    })
+}
+
 function getConfig_ () {
   const ctx = loadContext_()
   const s = ctx.settings
@@ -438,6 +453,8 @@ function getConfig_ () {
       cancelHours: Number(setting_(s, 'Cancel up to (hours before)', 3))
     },
     services: ctx.services,
+    // Every service row (including ones not bookable online) for the website price list.
+    menu: menu_(),
     barbers: ctx.barbers.filter(function (b) { return b.online }).map(function (b) {
       return { name: b.name, title: b.title, photo: b.photo }
     })
@@ -1000,12 +1017,12 @@ function setupBookingSheets () {
       return 'https://headzaintready.com/_next/image?url=%2Fmarketing-team%2F' + file + '.png&w=640&q=75'
     }
     const rows = [
-      ['Louie Live', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Luis'), '', ''],
-      ['King Rome', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Rome'), '', ''],
-      ['Jesus', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Jesus'), '', ''],
-      ['Liseth', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Liseth'), '', ''],
-      ['Carlos', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Carlos-2026'), '', ''],
-      ['Victor', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Barber', photo('Victor'), '', '']
+      ['Louie Live', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Master Barber', photo('Luis'), '', ''],
+      ['King Rome', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Master Barber', photo('Rome'), '', ''],
+      ['Jesus', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Master Barber', photo('Jesus'), '', ''],
+      ['Liseth', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Master Barber', photo('Liseth'), '', ''],
+      ['Carlos', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Master Barber', photo('Carlos-2026'), '', ''],
+      ['Victor', 'YES', weekday, weekday, weekday, weekday, weekday, weekday, sun, 'Master Barber', photo('Victor'), '', '']
     ]
     hr.getRange(2, 1, 40, head.length).setNumberFormat('@')
     hr.getRange(2, 1, rows.length, head.length).setValues(rows)
@@ -1039,14 +1056,15 @@ function setupBookingSheets () {
     style_(sv.getRange(1, 1, 1, head.length))
     sv.setFrozenRows(1)
     const rows = [
-      ['Adult Cut', 30, 40, 'Classic cut, finished clean', 'YES'],
-      ['Kids Haircut', 30, 30, 'Under 12', 'YES'],
-      ['Senior Cut', 30, 25, '60 and over', 'YES'],
-      ['Shape Up', 30, 20, 'Lineup and edge only', 'YES'],
-      ['Shape Up & Beard', 30, 30, 'Lineup plus beard trim', 'YES'],
-      ['Haircut & Beard', 45, 50, 'Full cut and beard', 'YES'],
-      ['Haircut / Beard / Hot Towel', 60, 55, 'The full treatment', 'YES'],
-      ['Braids', 60, 50, 'Ask your barber about styles', 'YES']
+      ["Adult cut", 30, 40, "The chair-worthy standard: consultation first, clipper-and-shear precision after. We balance your growth pattern, line, and texture so the fade melts and the silhouette stays sharp — the cut people notice on the street before you say a word.", "YES"],
+      ["Kids Haircut", 30, 30, "Patience, coaching, and a finish they’re proud to wear to school. We keep little ones at ease, move efficiently, and deliver clean lines without the drama — the shop parents recommend when “just a trim” has to look legendary.", "YES"],
+      ["Shape Up", 30, 20, "Hairline rehab in minutes: crisp edges, sharp corners, and symmetry that frames your face. Perfect between full cuts when you need that fresh-from-the-shop look without sitting for a full service.", "YES"],
+      ["Shape Up & Beard", 30, 30, "Top and bottom tuned together — hairline, cheek lines, mustache weight, and beard bulk balanced so the whole head reads as one design. It’s the “everything looks intentional” refresh.", "YES"],
+      ["Senior Citizens", 30, 25, "Respectful pacing, steady hands, and classic barber attention — tailored for comfort without skimping on detail. Leave looking dignified, sharp, and ready for whatever the day holds.", "YES"],
+      ["Haircut & Beard", 45, 50, "Full grooming in one session: haircut architecture plus beard sculpting so cheek lines, neckline, and length work with your face shape. Built for clients who want coordinated polish, not two half-finished looks.", "YES"],
+      ["Haircut / Beard / Hot Towel", 60, 55, "The deluxe route — cut, beard, and a steamed towel finish that softens skin and elevates the whole appointment. It’s barbershop ritual meets modern precision; leave feeling reset, not just trimmed.", "YES"],
+      ["Enhancement beard color black/brown", 30, 0, "Targeted color to blend patches, even tone, and sharpen the beard’s presence — applied with a light hand so it reads natural under daylight. We’ll match depth to your hair and skin so the enhancement whispers instead of shouts.", "NO"],
+      ["Braids", 60, 50, "Neat sections, consistent tension, and a clean parting pattern built to last — whether you’re maintaining length or locking in a new style. Book the time your pattern deserves; walk out camera-ready.", "YES"]
     ]
     sv.getRange(2, 1, rows.length, 5).setValues(rows)
     sv.getRange(2, 3, 40, 1).setNumberFormat('$#,##0.00')

@@ -141,8 +141,3 @@ export function ScrollProgress() {
     </div>
   )
 }
-
-/** Thin barber pole stripe that slowly slides. Used as a divider between sections. */
-export function PoleDivider({ className }: { className?: string }) {
-  return <div className={cn('headz-pole', className)} aria-hidden />
-}

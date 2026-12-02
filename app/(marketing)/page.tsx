@@ -1,15 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { db } from '@/lib/db'
-import { fetchMarketingBarbersForHomePage } from '@/lib/barbers/public-queries'
-import {
-  getPublishedFallbackPrices,
-  getPublishedFallbackTeam,
-  type MarketingBarberCard,
-  type MarketingPriceRow,
-} from '@/lib/marketing/home-fallbacks'
-import { services } from '@/lib/db/schema'
-import { asc, eq } from 'drizzle-orm'
+import { getHomeMenu } from '@/lib/marketing/sheet-menu'
 import { SITE } from '@/lib/site-config'
 import { formatServicePriceDisplay } from '@/lib/services/format-service-price'
 import { GOOGLE_READ_REVIEWS_URL, GOOGLE_WRITE_REVIEW_URL } from '@/lib/marketing/google-reviews'
@@ -17,9 +8,11 @@ import { formatServiceDurationLabel, marketingServiceDescription } from '@/lib/m
 import { INSTAGRAM_PROFILE_URL, instagramGalleryPhotos } from '@/lib/marketing/instagram-gallery'
 import { MarketingHero } from '@/components/marketing/MarketingHero'
 import { FadeInOnScroll, FadeInOnScrollLi } from '@/components/marketing/FadeInOnScroll'
-import { DrawRule, PoleDivider, Reveal } from '@/components/marketing/Reveal'
+import { DrawRule, Reveal } from '@/components/marketing/Reveal'
+import { CityStrip } from '@/components/marketing/CityStrip'
 
-export const dynamic = 'force-dynamic'
+/** Rebuilt at most once a minute so Sheet edits show up quickly without hitting Google on every visit. */
+export const revalidate = 60
 
 const REVIEWS = [
   {
@@ -59,53 +52,11 @@ function RedCheckIcon({ className }: { className?: string }) {
 }
 
 /**
- * Public marketing homepage — do not remove these sections (hero, Dream Team video, team grid,
- * services, price list, contact) when refactoring dashboard or APIs. DB failures fall back to
- * published content in `lib/marketing/home-fallbacks.ts`.
+ * Public marketing homepage. The team and price list come from the Google Sheet
+ * (see `lib/marketing/sheet-menu.ts`) and fall back to `lib/marketing/home-fallbacks.ts`.
  */
 export default async function HomePage() {
-  let barbersList: MarketingBarberCard[] = []
-  let priceRows: MarketingPriceRow[] = []
-
-  const pricesQuery = db
-    .select({
-      id: services.id,
-      name: services.name,
-      description: services.description,
-      price: services.price,
-      priceDisplayOverride: services.priceDisplayOverride,
-      durationMinutes: services.durationMinutes,
-    })
-    .from(services)
-    .where(eq(services.isActive, true))
-    .orderBy(asc(services.displayOrder))
-
-  const [barbersOutcome, pricesOutcome] = await Promise.all([
-    fetchMarketingBarbersForHomePage()
-      .then((list) => ({ ok: true as const, list }))
-      .catch((error: unknown) => ({ ok: false as const, error })),
-    pricesQuery
-      .then((rows) => ({ ok: true as const, rows }))
-      .catch((error: unknown) => ({ ok: false as const, error })),
-  ])
-
-  if (barbersOutcome.ok && barbersOutcome.list.length > 0) {
-    barbersList = barbersOutcome.list
-  } else {
-    if (!barbersOutcome.ok) {
-      console.error('HomePage: barbers query failed', barbersOutcome.error)
-    }
-    barbersList = getPublishedFallbackTeam()
-  }
-
-  if (pricesOutcome.ok && pricesOutcome.rows.length > 0) {
-    priceRows = pricesOutcome.rows
-  } else {
-    if (!pricesOutcome.ok) {
-      console.error('HomePage: services query failed', pricesOutcome.error)
-    }
-    priceRows = getPublishedFallbackPrices()
-  }
+  const { team: barbersList, prices: priceRows } = await getHomeMenu()
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -302,7 +253,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <PoleDivider />
+      <CityStrip />
 
       {/* Team — centered row that stays centered whatever the headcount */}
       <section id="team" className="mx-auto max-w-7xl px-3 py-16 sm:px-5 sm:py-20 md:px-6">
@@ -331,6 +282,7 @@ export default async function HomePage() {
                       alt={barber.name}
                       fill
                       sizes="(max-width: 640px) 28vw, (max-width: 1024px) 15vw, 170px"
+                      unoptimized={barber.avatarUrl.startsWith('http')}
                       className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
                     />
                   ) : (
@@ -354,7 +306,7 @@ export default async function HomePage() {
                   aria-hidden
                   className="mt-1 block h-0.5 w-0 bg-headz-red transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-8"
                 />
-                <p className="mt-1 text-xs leading-tight text-headz-gray md:text-[0.8rem]">Master Barber</p>
+                <p className="mt-1 text-xs leading-tight text-headz-gray md:text-[0.8rem]">{barber.title || 'Master Barber'}</p>
               </div>
             </Reveal>
           ))}
@@ -441,7 +393,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <PoleDivider />
+      <CityStrip />
 
       {/* Contact */}
       <section id="contact" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto">

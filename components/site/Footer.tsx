@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { SITE } from '@/lib/site-config'
 
-const LOGO_URL = 'https://seller-brand-assets-f.squarecdn.com/ML84BFGQFNRZQ/55115cf1910f30cc84857ca133d806e5.png?height=250'
+const LOGO_URL = '/headz-logo.png'
 
 export function Footer() {
   return (
@@ -13,9 +13,9 @@ export function Footer() {
             <Image
               src={LOGO_URL}
               alt="Headz Ain't Ready Barbershop"
-              width={120}
-              height={40}
-              className="h-10 w-auto object-contain brightness-0 invert opacity-90"
+              width={64}
+              height={62}
+              className="h-16 w-auto rounded-md object-contain"
             />
             <p className="text-white/70 text-sm mt-2">{SITE.tagline}</p>
           </div>

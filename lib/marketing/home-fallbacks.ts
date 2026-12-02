@@ -11,10 +11,11 @@ import type { DefaultServiceSeed } from '@/lib/services/default-price-list'
 export type MarketingBarberCard = {
   id: string
   name: string
+  title?: string
   avatarUrl: string | null
 }
 
-/** Same `/public/marketing-team/` assets as `homepage-team.ts` when DB is unavailable. */
+/** Last published team, used only when the booking Sheet cannot be reached. */
 const FALLBACK_TEAM: MarketingBarberCard[] = [
   { id: 'fallback-homepage-0', name: 'Louie Live', avatarUrl: '/marketing-team/Luis.png' },
   { id: 'fallback-homepage-1', name: 'King Rome', avatarUrl: '/marketing-team/Rome.png' },

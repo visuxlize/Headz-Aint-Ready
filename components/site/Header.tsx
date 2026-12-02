@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
 
-const LOGO_URL = 'https://seller-brand-assets-f.squarecdn.com/ML84BFGQFNRZQ/55115cf1910f30cc84857ca133d806e5.png?height=250'
+const LOGO_URL = '/headz-logo.png'
 const HEADER_HEIGHT = 80
 
 const nav = [
@@ -71,7 +71,7 @@ export function Header() {
     <header className={`sticky top-0 z-50 ${headerBg} transition-[background-color,border-color] duration-200`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex justify-between items-center h-16">
         <Link href="/" className={`flex items-center gap-2 shrink-0 ${textClass}`} aria-label="Headz Ain't Ready home">
-          {/* eslint-disable-next-line @next/next/no-img-element -- avoid Image optimizer timeouts on Square CDN */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, no optimizer needed */}
           <img src={LOGO_URL} alt="" className="h-10 w-auto max-w-[140px] object-contain" />
         </Link>
         <nav className="hidden md:flex items-center gap-8">

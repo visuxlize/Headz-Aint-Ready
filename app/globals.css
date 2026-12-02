@@ -252,30 +252,99 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Motion: barber pole divider, button shine, growing link underline
+ * Motion: city strip, button shine, growing link underline
  * ------------------------------------------------------------------------- */
 
-/* 45 degree stripes: a 40px stripe cycle is 56.5685px wide, so the slide loops with no jump. */
-@keyframes headz-pole-slide {
+/* Grimy city strip: torn edges, film grain, scuffed lettering, slow ticker. */
+@keyframes city-scroll {
   from {
-    background-position-x: 0;
+    transform: translateX(0);
   }
   to {
-    background-position-x: 56.5685px;
+    transform: translateX(-50%);
   }
 }
 
-.headz-pole {
-  height: 6px;
-  background-image: repeating-linear-gradient(
-    45deg,
-    #c41e3a 0 10px,
-    #f5f0e8 10px 20px,
-    #1f3a8a 20px 30px,
-    #f5f0e8 30px 40px
+.city-strip {
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.9 -.78'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  --scuff: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.045 .6' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -.9'/></filter><rect width='300' height='300' filter='url(%23s)'/></svg>");
+  --wear: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='w' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 6 -1.75'/></filter><rect width='200' height='200' filter='url(%23w)'/></svg>");
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 0 1.15rem;
+  background: #0c0c0b;
+  color: #f1ece1;
+  /* ragged top and bottom, like tape torn off a wall */
+  clip-path: polygon(
+    0 14%, 3% 4%, 7% 12%, 12% 2%, 17% 11%, 23% 3%, 29% 12%, 35% 4%, 41% 13%, 48% 3%, 54% 11%, 61% 2%, 67% 12%, 74% 4%, 80% 13%, 87% 3%, 93% 11%, 97% 5%, 100% 12%,
+    100% 88%, 96% 97%, 91% 90%, 85% 99%, 79% 91%, 72% 98%, 66% 89%, 59% 97%, 52% 90%, 45% 99%, 38% 91%, 31% 98%, 24% 89%, 18% 97%, 11% 91%, 5% 98%, 0 90%
   );
-  background-size: 56.5685px 100%;
-  animation: headz-pole-slide 2.6s linear infinite;
+}
+.city-strip::before,
+.city-strip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* film grain */
+.city-strip::before {
+  background-image: var(--grain);
+  background-size: 240px 240px;
+  opacity: 0.32;
+  mix-blend-mode: screen;
+}
+/* scratches and worn patches */
+.city-strip::after {
+  background-image: var(--scuff), linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.55));
+  background-size: 300px 300px, 100% 100%;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.city-track {
+  display: flex;
+  width: max-content;
+  animation: city-scroll 46s linear infinite;
+  will-change: transform;
+}
+.city-run {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.6rem;
+  padding-right: 1.6rem;
+}
+.city-text {
+  font-family: var(--font-headz-street), Impact, 'Arial Narrow Bold', sans-serif;
+  font-size: clamp(1.45rem, 3vw, 2.05rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+  /* rubbed away in patches, like old stencil paint */
+  -webkit-mask-image: var(--wear);
+  mask-image: var(--wear);
+  -webkit-mask-size: 200px 200px;
+  mask-size: 200px 200px;
+}
+.city-bullet {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid #f1ece1;
+  border-radius: 50%;
+  font-family: var(--font-headz-street), Impact, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1;
+  opacity: 0.92;
+}
+.city-bullet-r {
+  background: #f2b705;
+  border-color: #f2b705;
+  color: #0c0c0b;
 }
 
 /* A soft light sweeps across a button on hover. */
@@ -310,7 +379,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .headz-pole {
+  .city-track {
     animation: none;
   }
   .btn-shine::after {

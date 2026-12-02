@@ -1,4 +1,4 @@
-import { Playfair_Display } from 'next/font/google'
+import { Bebas_Neue, Playfair_Display } from 'next/font/google'
 import { Header } from '@/components/site/Header'
 import { Footer } from '@/components/site/Footer'
 import { ScrollProgress } from '@/components/marketing/Reveal'
@@ -12,6 +12,13 @@ const headzDisplay = Playfair_Display({
   variable: '--font-headz-display',
 })
 
+const headzStreet = Bebas_Neue({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-headz-street',
+})
+
 export default function MarketingLayout({
   children,
 }: {
@@ -22,7 +29,7 @@ export default function MarketingLayout({
       <link rel="preconnect" href="https://media1.tenor.com" crossOrigin="anonymous" />
       <link rel="dns-prefetch" href="https://media1.tenor.com" />
       <link rel="preload" href={MARKETING_HERO_TENOR_GIF} as="image" fetchPriority="high" />
-      <div className={headzDisplay.variable}>
+      <div className={`${headzDisplay.variable} ${headzStreet.variable}`}>
         <ScrollProgress />
         <Header />
         {children}
